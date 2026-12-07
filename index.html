@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" class="js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santhosh Kumar — Full-Stack Developer</title>
+  <meta name="description" content="Portfolio of Santhosh Kumar — Full-Stack Developer & III B.Sc. Computer Science student at St. Joseph's College (Autonomous), Tiruchirappalli. Creator of Movie-Mate and ResumeForge." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/uncut-sans@5.2.5/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/uncut-sans@5.2.5/500.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/uncut-sans@5.2.5/600.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Custom Ink Cursor Canvas -->
+  <canvas id="inkCursor" class="ink-cursor" aria-hidden="true"></canvas>
+
+  <!-- Scrolled Floating Frosted-Glass Dock -->
+  <nav class="dock" id="dock" aria-label="Floating navigation">
+    <button class="dock-toggle" id="dockToggle" type="button" aria-expanded="false" aria-controls="dockDrawer">
+      <span class="dock-label">MENU</span>
+      <span class="bars" aria-hidden="true"><span></span><span></span></span>
+    </button>
+    <div class="dock-links" id="dockDrawer">
+      <a href="#work">WORK</a>
+      <a href="#about">ABOUT</a>
+      <a href="#credentials">RESUME</a>
+      <a href="#contact">CONTACT</a>
+    </div>
+  </nav>
+
+  <!-- Floating Liquid Ink / Champagne Glitter Theme Toggle -->
+  <button class="tgl" id="themeToggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+    <span class="tgl-stars" aria-hidden="true"></span>
+    <span class="tgl-knob" aria-hidden="true"></span>
+  </button>
+
+  <main>
+    <!-- =========================================================
+         01. HERO — FULL-BLEED INTERACTIVE FLUID INK POOL
+    ========================================================== -->
+    <section id="top" class="pool pool-hero">
+      <canvas id="inkTop" class="pool-canvas" aria-hidden="true"></canvas>
+
+      <header class="head over">
+        <a href="#top" class="name-stack" aria-label="Santhosh Kumar Home">
+          <span>SANTHOSH</span>
+          <span>KUMAR</span>
+        </a>
+
+        <div class="head-right">
+          <nav class="nav-inline" aria-label="Primary navigation">
+            <a href="#work">WORK</a>
+            <a href="#about">ABOUT</a>
+            <a href="#credentials">CREDENTIALS</a>
+            <a href="#contact">CONTACT</a>
+          </nav>
+          <button class="motion-pill" id="motionToggle" type="button" aria-pressed="true">
+            <span class="motion-dot" aria-hidden="true"></span>
+            <span>MOTION</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="hero-center over">
+        <p class="hero-kicker">TARGET ROLE — AVAILABLE LIVE / REMOTE / HYBRID</p>
+        <h1 class="role" id="heroRole" aria-label="Full-Stack Developer">
+          <span class="role-layer is-active" data-role="0">
+            <span>FULL-STACK</span>
+            <span>DEVELOPER</span>
+          </span>
+          <span class="role-layer" data-role="1" aria-hidden="true">
+            <span>SOFTWARE</span>
+            <span>BUILDER</span>
+          </span>
+        </h1>
+      </div>
+
+      <div class="pool-foot over">
+        <div class="meta-block">
+          <span>III B.SC. COMPUTER SCIENCE — ST. JOSEPH’S COLLEGE</span>
+          <span>TRICHY, TAMIL NADU</span>
+        </div>
+        <div class="pool-hint" id="heroHint">Move to stir the ink. Click to drop more.</div>
+        <a href="#intro" class="scroll-cue">
+          <span>SCROLL</span>
+          <span class="arrow-dn" aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         02. INTRODUCTION — STICKY WORD-BY-WORD SCRUB STATEMENT
+    ========================================================== -->
+    <section id="intro" class="intro">
+      <div class="intro-sticky">
+        <p class="statement" id="introStatement" data-text="MOTIVATED III B.SC. COMPUTER SCIENCE STUDENT BUILDING FULL-STACK WEB APPLICATIONS IN REACT, PYTHON, MYSQL & POSTGRESQL — FROM MOVIE-MATE TO RESUMEFORGE."></p>
+        <div class="progress" aria-hidden="true">
+          <span class="progress-bar" id="introProgress"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         03. SELECTED WORK — PROJECTS + UPLOADED SCREENS
+    ========================================================== -->
+    <section id="work" class="work">
+      <div class="wrap">
+        <div class="w-list-head">
+          <span class="label">SELECTED PROJECTS</span>
+          <h2>SELECTED WORK</h2>
+          <p class="w-intro">
+            Full-stack web applications engineered through internship training at Orvionar Tech and independent builds — uniting React JS, Python, Flask, MySQL, PostgreSQL (Neon), and cloud deployments on Render &amp; Vercel.
+          </p>
+
+          <div class="w-filters" role="tablist" aria-label="Filter projects">
+            <button class="w-filter is-active" data-filter="all" type="button" role="tab" aria-selected="true">
+              ALL <b>2</b>
+            </button>
+            <button class="w-filter" data-filter="react" type="button" role="tab" aria-selected="false">
+              REACT &amp; MYSQL <b>1</b>
+            </button>
+            <button class="w-filter" data-filter="flask" type="button" role="tab" aria-selected="false">
+              FLASK &amp; POSTGRESQL <b>1</b>
+            </button>
+            <button class="w-filter" data-filter="cloud" type="button" role="tab" aria-selected="false">
+              RENDER &amp; VERCEL <b>2</b>
+            </button>
+          </div>
+        </div>
+
+        <div class="w-stack" id="workList">
+          <!-- PROJECT 01: MOVIE-MATE -->
+          <article class="w-card" data-tags="all react cloud">
+            <header class="w-head">
+              <div class="w-title-wrap">
+                <span class="w-num">01</span>
+                <h3 class="w-title" data-roll>MOVIE-MATE</h3>
+                <span class="w-status">
+                  <i class="pulse-dot" aria-hidden="true"></i>
+                  ORVIONAR TECH INTERNSHIP
+                </span>
+              </div>
+              <span class="w-role">FULL-STACK DEVELOPER</span>
+            </header>
+
+            <div class="w-media-wrap">
+              <button class="w-media js-open-case" data-case="moviemate" type="button" aria-label="Open Movie-Mate case study">
+                <img src="assets/moviemate-admin.jpg" alt="Movie-Mate Admin Dashboard showing user management, total users, total movies, and total reviews metrics" loading="lazy" />
+                <span class="w-media-badge">ADMIN DASHBOARD SCREENSHOT</span>
+              </button>
+            </div>
+
+            <div class="w-info">
+              <div class="w-copy">
+                <p class="w-desc">
+                  <b>Objective:</b> A user-friendly full-stack movie rating &amp; review platform where users explore films, submit ratings and reviews, and discover movies via community feedback.
+                </p>
+                <ul class="w-bullets">
+                  <li>Enables users to write reviews and provide ratings based on their viewing experience.</li>
+                  <li>Calculates average movie ratings and supports search and filtering for easier movie discovery.</li>
+                  <li>Provides recommendations based on ratings and user preferences with an Admin Dashboard for user &amp; content moderation.</li>
+                </ul>
+                <div class="w-tech">
+                  <span>HTML</span><span>CSS</span><span>JavaScript</span><span>React JS</span><span>Python</span><span>MySQL</span><span>REST API</span><span>Render &amp; Vercel</span>
+                </div>
+              </div>
+              <div class="w-actions">
+                <button class="w-link js-open-case" data-case="moviemate" type="button">
+                  <span>VIEW CASE STUDY</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- PROJECT 02: RESUMEFORGE -->
+          <article class="w-card" data-tags="all flask cloud">
+            <header class="w-head">
+              <div class="w-title-wrap">
+                <span class="w-num">02</span>
+                <h3 class="w-title" data-roll>RESUMEFORGE</h3>
+                <span class="w-status">FLASK · POSTGRESQL (NEON) · TF-IDF</span>
+              </div>
+              <span class="w-role">FULL-STACK DEVELOPER</span>
+            </header>
+
+            <div class="w-media-wrap">
+              <button class="w-media js-open-case" data-case="resumeforge" type="button" aria-label="Open ResumeForge case study">
+                <img id="rfMainImg" src="assets/resumeforge-hero.jpg" alt="ResumeForge landing interface and live ATS-ready resume preview" loading="lazy" />
+                <span class="w-media-badge" id="rfMainBadge">01 / LANDING &amp; LIVE BUILDER</span>
+              </button>
+
+              <!-- Interactive 3-Screen Showcase Strip for all uploaded ResumeForge images -->
+              <div class="w-gallery" role="group" aria-label="ResumeForge application screens">
+                <button class="w-thumb is-active" type="button" data-src="assets/resumeforge-hero.jpg" data-caption="01 / LANDING &amp; LIVE BUILDER" data-alt="ResumeForge landing interface and live ATS-ready resume preview">
+                  <img src="assets/resumeforge-hero.jpg" alt="ResumeForge landing page thumbnail" loading="lazy" />
+                  <span>01 · Landing &amp; Live Preview</span>
+                </button>
+                <button class="w-thumb" type="button" data-src="assets/resumeforge-ats.jpg" data-caption="02 / ATS SCREENING &amp; TF-IDF OPTIMIZER" data-alt="ResumeForge ATS Screening and Optimizer comparing Santhosh_Resume against Junior Software Developer job description">
+                  <img src="assets/resumeforge-ats.jpg" alt="ResumeForge ATS screening thumbnail" loading="lazy" />
+                  <span>02 · ATS Screening &amp; Match Score</span>
+                </button>
+                <button class="w-thumb" type="button" data-src="assets/resumeforge-cv.jpg" data-caption="03 / CURRICULUM VITAE TEMPLATES" data-alt="ResumeForge Curriculum Vitae Templates showing Academic CV, Executive CV, and Research and Technical CV">
+                  <img src="assets/resumeforge-cv.jpg" alt="ResumeForge CV templates thumbnail" loading="lazy" />
+                  <span>03 · CV &amp; Resume Templates</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="w-info">
+              <div class="w-copy">
+                <p class="w-desc">
+                  <b>Objective:</b> A full-stack web application helping students and freshers build professional resumes, generate clean <b>ReportLab</b> PDFs, and tailor applications with a transparent <b>TF-IDF</b> job-description match score.
+                </p>
+                <ul class="w-bullets">
+                  <li>Creates and saves multiple resume versions, so users can tailor each one for a different role.</li>
+                  <li>Provides a live preview and downloadable PDF of the resume.</li>
+                  <li>Compares a resume with a pasted job description, showing a match score, matched and missing skills, and improvement suggestions.</li>
+                  <li>Stores user accounts and resume data in a relational PostgreSQL (Neon) database, with secure password hashing.</li>
+                </ul>
+                <div class="w-tech">
+                  <span>Flask</span><span>PostgreSQL (Neon)</span><span>JavaScript</span><span>ReportLab</span><span>TF-IDF</span><span>Render</span>
+                </div>
+              </div>
+              <div class="w-actions">
+                <button class="w-link js-open-case" data-case="resumeforge" type="button">
+                  <span>INSPECT ALL 3 SCREENS</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         04. CAPABILITIES MARQUEE BAND
+    ========================================================== -->
+    <section class="band" aria-label="Core technical stack">
+      <div class="band-track" id="marqueeTrack">
+        <div class="band-group">
+          <span>HTML &amp; CSS</span><i class="dot" aria-hidden="true">●</i>
+          <span>JAVASCRIPT</span><i class="dot" aria-hidden="true">●</i>
+          <span>REACT JS</span><i class="dot" aria-hidden="true">●</i>
+          <span>PYTHON</span><i class="dot" aria-hidden="true">●</i>
+          <span>FLASK</span><i class="dot" aria-hidden="true">●</i>
+          <span>MYSQL</span><i class="dot" aria-hidden="true">●</i>
+          <span>POSTGRESQL</span><i class="dot" aria-hidden="true">●</i>
+          <span>GIT &amp; GITHUB</span><i class="dot" aria-hidden="true">●</i>
+          <span>RENDER &amp; VERCEL</span><i class="dot" aria-hidden="true">●</i>
+        </div>
+        <div class="band-group" aria-hidden="true">
+          <span>HTML &amp; CSS</span><i class="dot">●</i>
+          <span>JAVASCRIPT</span><i class="dot">●</i>
+          <span>REACT JS</span><i class="dot">●</i>
+          <span>PYTHON</span><i class="dot">●</i>
+          <span>FLASK</span><i class="dot">●</i>
+          <span>MYSQL</span><i class="dot">●</i>
+          <span>POSTGRESQL</span><i class="dot">●</i>
+          <span>GIT &amp; GITHUB</span><i class="dot">●</i>
+          <span>RENDER &amp; VERCEL</span><i class="dot">●</i>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         05. ABOUT & INTERACTIVE DEVELOPING TRAY
+    ========================================================== -->
+    <section id="about" class="about">
+      <div class="wrap">
+        <span class="label">ABOUT</span>
+
+        <div class="ab-stage" id="aboutStage">
+          <div class="ab-hello ab-hello-left" aria-hidden="true">HI, I’M</div>
+          <figure class="portrait-box">
+            <div class="portrait-tray" id="portraitTray">
+              <canvas id="trayCanvas" aria-label="Interactive silver-gelatin developer monogram tray"></canvas>
+            </div>
+            <figcaption class="portrait-cap">STIR THE TRAY. IT DEVELOPS AGAIN.</figcaption>
+          </figure>
+          <div class="ab-hello ab-hello-right" aria-hidden="true">SANTHOSH.</div>
+        </div>
+
+        <div class="ab-grid">
+          <div class="ab-lead">
+            <p class="lead-text">
+              Motivated and detail-oriented <strong>III B. Sc. Computer Science</strong> student at St. Joseph’s College (Autonomous), Tiruchirappalli with hands-on experience in Full Stack Development through internship training and academic projects.
+            </p>
+            <p class="lead-sub">
+              Skilled in HTML, CSS, JavaScript, React JS, MySQL, and PostgreSQL with a strong foundation in programming, database management, and web application development. Experienced in developing <strong>“Movie-Mate”</strong> &amp; <strong>“ResumeForge”</strong> — seeking opportunities to apply technical skills, gain industry experience, and contribute effectively to a professional software development environment.
+            </p>
+
+            <div class="ab-pills">
+              <a class="pill" href="mailto:ft.santhosh06@gmail.com">
+                <span class="pill-txt">EMAIL ↗</span>
+              </a>
+              <a class="pill" href="https://www.linkedin.com/in/santhosh-kumar-24589b335" target="_blank" rel="noopener noreferrer">
+                <span class="pill-txt">LINKEDIN ↗</span>
+              </a>
+              <a class="pill" href="https://github.com/ftsanthosh06" target="_blank" rel="noopener noreferrer">
+                <span class="pill-txt">GITHUB ↗</span>
+              </a>
+              <a class="pill" href="assets/Santhosh_Kumar_Resume.pdf" target="_blank" rel="noopener noreferrer">
+                <span class="pill-txt">RESUME PDF ↓</span>
+              </a>
+            </div>
+          </div>
+
+          <aside class="ab-side">
+            <div class="side-item">
+              <span class="side-k">TARGET ROLE</span>
+              <span class="side-v">Full-Stack Developer</span>
+            </div>
+            <div class="side-item">
+              <span class="side-k">LOCATION</span>
+              <span class="side-v">Trichy, Tamil Nadu</span>
+            </div>
+            <div class="side-item">
+              <span class="side-k">WORK PREFERENCE</span>
+              <span class="side-v">Live / Remote / Hybrid</span>
+            </div>
+            <div class="side-item">
+              <span class="side-k">WORK LOCATIONS</span>
+              <span class="side-v">Trichy, Chennai</span>
+            </div>
+            <div class="side-item">
+              <span class="side-k">LANGUAGES</span>
+              <span class="side-v">English, Tamil</span>
+            </div>
+            <div class="side-item">
+              <span class="side-k">PHONE</span>
+              <span class="side-v">+91 93455 42791</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         06. CREDENTIALS — EXPERIENCE, EDUCATION, SKILLS, EXTRAS
+    ========================================================== -->
+    <section id="credentials" class="credentials">
+      <div class="wrap">
+        <span class="label">CREDENTIALS &amp; DOSSIER</span>
+        <h2 class="cred-heading">EXPERIENCE &amp; EDUCATION</h2>
+
+        <!-- 01. PROFESSIONAL EXPERIENCE -->
+        <div class="cred-block">
+          <div class="cred-block-head">
+            <span class="cred-index">01 / PROFESSIONAL EXPERIENCE</span>
+          </div>
+
+          <article class="cred-row">
+            <div class="cred-left">
+              <h3>Orvionar Tech</h3>
+              <p class="cred-sub">Full-Stack Development Intern</p>
+              <span class="cred-date">06/2026 – 08/2026</span>
+            </div>
+            <div class="cred-right">
+              <ul class="cred-bullets">
+                <li>Gained hands-on experience in <strong>Full Stack Development</strong> using HTML, CSS, JavaScript, React, Python and MySQL.</li>
+                <li>Developed <strong>Movie-Mate</strong>, a full-stack web application for Movie rating &amp; review writing web application.</li>
+                <li>Worked on Frontend development, Backend integration, database management, ReactJS and REST API implementation.</li>
+                <li>Used <strong>Git &amp; GitHub</strong> for version control, source-code management, and project repositories.</li>
+                <li>Deployed the project using <strong>Render &amp; Vercel</strong>, gaining practical experience in cloud-based application deployment.</li>
+                <li>Applied debugging, testing, and problem-solving techniques throughout the development process.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <!-- 02. EDUCATION -->
+        <div class="cred-block">
+          <div class="cred-block-head">
+            <span class="cred-index">02 / EDUCATION</span>
+          </div>
+
+          <article class="cred-row">
+            <div class="cred-left">
+              <h3>B. Sc. Computer Science</h3>
+              <p class="cred-sub">St. Joseph’s College (Autonomous), Tiruchirappalli</p>
+              <span class="cred-date">06/2024 – 05/2027</span>
+            </div>
+            <div class="cred-right">
+              <p class="cred-metric"><strong>CGPA:</strong> 7.36 / 10</p>
+              <p class="cred-note"><strong>Relevant Coursework:</strong> Python, Java, DBMS, Web Application Development</p>
+            </div>
+          </article>
+
+          <article class="cred-row">
+            <div class="cred-left">
+              <h3>Grade: 12</h3>
+              <p class="cred-sub">St. Little Flower Matriculation Higher Secondary School, Tiruchirappalli</p>
+              <span class="cred-date">06/2023 – 05/2024</span>
+            </div>
+            <div class="cred-right">
+              <p class="cred-metric"><strong>Percentage:</strong> 76%</p>
+              <p class="cred-note"><strong>Stream:</strong> Computer Science</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- 03. CORE COMPETENCIES -->
+        <div class="cred-block">
+          <div class="cred-block-head">
+            <span class="cred-index">03 / CORE COMPETENCIES</span>
+          </div>
+
+          <div class="comp-grid">
+            <div class="comp-row">
+              <span class="comp-k">FULL-STACK DEVELOPMENT</span>
+              <span class="comp-v">HTML, CSS, JavaScript, REACT</span>
+            </div>
+            <div class="comp-row">
+              <span class="comp-k">PROGRAMMING</span>
+              <span class="comp-v">Python, OOP, Problem Solving</span>
+            </div>
+            <div class="comp-row">
+              <span class="comp-k">DATABASE</span>
+              <span class="comp-v">MySQL, PostgreSQL</span>
+            </div>
+            <div class="comp-row">
+              <span class="comp-k">TOOLS</span>
+              <span class="comp-v">Git, GitHub, VS Code</span>
+            </div>
+            <div class="comp-row">
+              <span class="comp-k">DEPLOYMENT</span>
+              <span class="comp-v">Render, Vercel</span>
+            </div>
+            <div class="comp-row">
+              <span class="comp-k">PROFESSIONAL</span>
+              <span class="comp-v">Problem Solving, Communication, Teamwork, Adaptability, Time Management</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 04. CERTIFICATIONS, LEADERSHIP & ACHIEVEMENTS -->
+        <div class="cred-block">
+          <div class="cred-block-head">
+            <span class="cred-index">04 / CERTIFICATIONS, LEADERSHIP &amp; ACHIEVEMENTS</span>
+          </div>
+
+          <div class="extras-grid">
+            <div class="extra-col">
+              <h4>CERTIFICATIONS &amp; TRAINING</h4>
+              <p class="extra-item">
+                <strong>Full Stack Development Certification (Internship)</strong> — Orvionar Tech | 2026
+              </p>
+
+              <h4>LEADERSHIP, POSITIONS &amp; ACTIVITIES</h4>
+              <ul class="cred-bullets">
+                <li><strong>Project Team Member</strong> – Full Stack Development Projects</li>
+                <li><strong>Seminar Participant</strong> – Attended technical workshops and seminars related to programming, web development, or emerging technologies.</li>
+              </ul>
+            </div>
+
+            <div class="extra-col">
+              <h4>ACHIEVEMENTS</h4>
+              <ul class="cred-bullets">
+                <li>Completed relevant online courses/certifications in programming and web development.</li>
+                <li>Successfully developed and deployed <strong>Movie-Mate &amp; ResumeForge</strong> as a full-stack project.</li>
+                <li>Gained practical experience in React, Python, MySQL, PostgreSQL, Git, GitHub, and Render through project development.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         07. CONTACT FOOTER — SECOND INTERACTIVE FLUID INK POOL
+    ========================================================== -->
+    <footer id="contact" class="pool pool-foot-sec">
+      <canvas id="inkFoot" class="pool-canvas" aria-hidden="true"></canvas>
+
+      <div class="foot-top over">
+        <a href="#top" class="name-stack">
+          <span>SANTHOSH</span>
+          <span>KUMAR</span>
+        </a>
+        <a href="#top" class="back-top">
+          <span>BACK TO TOP</span>
+          <span aria-hidden="true">↑</span>
+        </a>
+      </div>
+
+      <div class="foot-hero over">
+        <div class="foot-title-wrap">
+          <h2 class="foot-title" id="footTitle">
+            <span class="roll-line">LET’S</span>
+            <span class="roll-line foot-indent">CONNECT!</span>
+          </h2>
+        </div>
+
+        <div class="reach-table">
+          <div class="reach-row">
+            <span class="reach-k">EMAIL</span>
+            <span class="reach-v">ft.santhosh06@gmail.com</span>
+            <button class="pill-sm js-copy" data-copy="ft.santhosh06@gmail.com" type="button">COPY</button>
+          </div>
+          <div class="reach-row">
+            <span class="reach-k">PHONE</span>
+            <span class="reach-v">+91 93455 42791</span>
+            <button class="pill-sm js-copy" data-copy="+91 93455 42791" type="button">COPY</button>
+          </div>
+          <div class="reach-row">
+            <span class="reach-k">LINKEDIN</span>
+            <span class="reach-v">santhosh-kumar-24589b335</span>
+            <a class="pill-sm" href="https://www.linkedin.com/in/santhosh-kumar-24589b335" target="_blank" rel="noopener noreferrer">OPEN ↗</a>
+          </div>
+          <div class="reach-row">
+            <span class="reach-k">GITHUB</span>
+            <span class="reach-v">github.com/ftsanthosh06</span>
+            <a class="pill-sm" href="https://github.com/ftsanthosh06" target="_blank" rel="noopener noreferrer">OPEN ↗</a>
+          </div>
+          <div class="reach-row">
+            <span class="reach-k">PORTFOLIO</span>
+            <span class="reach-v">personal-portfolio-etre.onrender.com</span>
+            <a class="pill-sm" href="https://personal-portfolio-etre.onrender.com" target="_blank" rel="noopener noreferrer">OPEN ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pool-foot over">
+        <span>TRICHY, TAMIL NADU</span>
+        <span class="pool-hint">One more stir before you go?</span>
+        <span>© 2026 SANTHOSH KUMAR</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       CASE STUDY LIGHTBOX MODAL
+  ========================================================== -->
+  <div class="modal" id="caseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <span class="modal-index" id="modalIndex">01</span>
+        <button class="pill-sm modal-close" id="modalClose" type="button">CLOSE ✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="js/fluid.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

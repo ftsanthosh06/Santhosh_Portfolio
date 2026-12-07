@@ -495,15 +495,15 @@ html.dark .over {
 .role-layer {
   display: flex;
   flex-direction: column;
-  transition: opacity 0.7s var(--ease), filter 0.7s var(--ease), transform 0.7s var(--ease);
+  transition: opacity 0.48s var(--ease), filter 0.48s var(--ease), transform 0.48s var(--ease);
 }
 
 .role-layer:not(.is-active) {
   position: absolute;
   inset: 0;
   opacity: 0;
-  filter: blur(12px);
-  transform: translateY(10px);
+  filter: blur(2px);
+  transform: translateY(6px);
   pointer-events: none;
 }
 

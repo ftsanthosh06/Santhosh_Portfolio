@@ -23,8 +23,8 @@
       this.ctx = canvas.getContext('2d');
       this.seedVariant = seedVariant || 0;
 
-      this.cols = 112;
-      this.rows = 68;
+      this.cols = 180;
+      this.rows = 110;
       const n = this.cols * this.rows;
 
       this.vx = new Float32Array(n);
@@ -221,8 +221,8 @@
       // Dark mode: obsidian #0F0F11 (15,15,17) -> warm champagne ink #D8BC86 / #F5DFB2
       for (let i = 0; i < this.dye.length; i++) {
         const v = Math.max(0, Math.min(1, this.dye[i]));
-        // Soft S-curve threshold for crisp organic ink edges
-        const edge = Math.max(0, Math.min(1, (v - 0.18) * 3.6));
+        // Crisp organic ink edge curve (minimal blur)
+        const edge = Math.max(0, Math.min(1, (v - 0.22) * 7.8));
         const smooth = edge * edge * (3 - 2 * edge);
         const p = i * 4;
 
@@ -270,144 +270,187 @@
     constructor(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
+      this.w = 600;
+      this.h = 750;
+      this.canvas.width = this.w;
+      this.canvas.height = this.h;
+
       this.art = document.createElement('canvas');
-      this.art.width = 480;
-      this.art.height = 600;
+      this.art.width = this.w;
+      this.art.height = this.h;
+
       this.mask = document.createElement('canvas');
-      this.mask.width = 480;
-      this.mask.height = 600;
+      this.mask.width = this.w;
+      this.mask.height = this.h;
       this.maskCtx = this.mask.getContext('2d');
 
-      this.devLevel = 1.0;
+      this.comp = document.createElement('canvas');
+      this.comp.width = this.w;
+      this.comp.height = this.h;
+      this.compCtx = this.comp.getContext('2d');
+
+      this.ripples = [];
       this.lastStir = performance.now();
+      this.photo = new Image();
+      this.photoLoaded = false;
+
+      this.photo.onload = () => {
+        this.photoLoaded = true;
+        this.drawArtwork();
+      };
+      this.photo.src = 'santhosh-portrait.jpg';
 
       this.drawArtwork();
-      this.fillMask(0.95);
+      this.fillMask(0.92);
       this.bindEvents();
     }
 
     drawArtwork() {
       const c = this.art.getContext('2d');
-      const w = this.art.width;
-      const h = this.art.height;
+      const w = this.w;
+      const h = this.h;
       const dark = state.dark;
 
-      const bg = dark ? '#1A1A1D' : '#DFDFDA';
+      const bg = dark ? '#1A1A1D' : '#E9E9E6';
       const ink = dark ? '#E9E9E6' : '#111111';
       const muted = dark ? '#8C8C86' : '#5C5C56';
 
       c.fillStyle = bg;
       c.fillRect(0, 0, w, h);
 
-      // Subtle darkroom silver-halftone grain grid
-      c.fillStyle = dark ? 'rgba(245, 223, 178, 0.08)' : 'rgba(17, 17, 17, 0.07)';
-      for (let y = 18; y < h - 18; y += 12) {
-        for (let x = 18; x < w - 18; x += 12) {
-          const dx = (x - w / 2) / 160;
-          const dy = (y - h * 0.44) / 190;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 1.15) {
-            const r = Math.max(0.6, (1.15 - dist) * 2.5);
-            c.beginPath();
-            c.arc(x, y, r, 0, Math.PI * 2);
-            c.fill();
-          }
-        }
+      if (this.photoLoaded) {
+        // Cover-crop portrait cleanly into 4:5 tray with monochrome contrast
+        const iw = this.photo.naturalWidth || w;
+        const ih = this.photo.naturalHeight || h;
+        const scale = Math.max(w / iw, h / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (w - dw) / 2;
+        const dy = (h - dh) / 2;
+
+        c.save();
+        c.filter = dark ? 'grayscale(1) contrast(1.08) brightness(0.92)' : 'grayscale(1) contrast(1.06)';
+        c.drawImage(this.photo, dx, dy, dw, dh);
+        c.restore();
+
+        // Subtle smoky ink vignette at edges so portrait blends into paper/obsidian
+        const vig = c.createRadialGradient(w * 0.52, h * 0.46, w * 0.28, w * 0.5, h * 0.5, w * 0.78);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(0.75, dark ? 'rgba(15,15,17,0.18)' : 'rgba(233,233,230,0.12)');
+        vig.addColorStop(1, dark ? 'rgba(15,15,17,0.68)' : 'rgba(233,233,230,0.55)');
+        c.fillStyle = vig;
+        c.fillRect(0, 0, w, h);
+      } else {
+        // Immediate clean fallback while portrait loads
+        c.strokeStyle = ink;
+        c.lineWidth = 1.5;
+        c.strokeRect(28, 28, w - 56, h - 56);
+        c.fillStyle = ink;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.font = '400 148px "Uncut Sans", Helvetica, Arial, sans-serif';
+        c.fillText('SK', w / 2, h * 0.46);
+        c.fillStyle = muted;
+        c.font = '500 13px "Uncut Sans", Helvetica, Arial, sans-serif';
+        c.fillText('SANTHOSH KUMAR', w / 2, h * 0.78);
       }
-
-      // Editorial silhouette & architectural frame
-      c.strokeStyle = ink;
-      c.lineWidth = 1.5;
-      c.strokeRect(24, 24, w - 48, h - 48);
-
-      // Corner registration marks
-      c.fillStyle = muted;
-      c.font = '500 11px "Uncut Sans", Helvetica, Arial, sans-serif';
-      c.textAlign = 'left';
-      c.fillText('PLATE 01 — SILVER GELATIN', 40, 52);
-      c.textAlign = 'right';
-      c.fillText('TRICHY, IN', w - 40, 52);
-
-      // Central sculptural monogram "SK"
-      c.fillStyle = ink;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.font = '400 156px "Uncut Sans", Helvetica, Arial, sans-serif';
-      c.fillText('SK', w / 2, h * 0.43);
-
-      // Hairline divider & credential plate
-      c.strokeStyle = dark ? 'rgba(233,233,230,0.22)' : 'rgba(17,17,17,0.22)';
-      c.beginPath();
-      c.moveTo(40, h * 0.69);
-      c.lineTo(w - 40, h * 0.69);
-      c.stroke();
-
-      c.fillStyle = ink;
-      c.font = '500 13px "Uncut Sans", Helvetica, Arial, sans-serif';
-      c.fillText('SANTHOSH KUMAR', w / 2, h * 0.76);
-      c.fillStyle = muted;
-      c.font = '400 12px "Uncut Sans", Helvetica, Arial, sans-serif';
-      c.fillText('FULL-STACK DEVELOPER', w / 2, h * 0.81);
-      c.fillText('B.SC. COMPUTER SCIENCE · 2024–2027', w / 2, h * 0.86);
     }
 
     fillMask(alpha) {
-      this.maskCtx.clearRect(0, 0, this.mask.width, this.mask.height);
+      this.maskCtx.clearRect(0, 0, this.w, this.h);
       this.maskCtx.fillStyle = `rgba(255,255,255,${alpha})`;
-      this.maskCtx.fillRect(0, 0, this.mask.width, this.mask.height);
+      this.maskCtx.fillRect(0, 0, this.w, this.h);
     }
 
-    stir(nx, ny) {
+    stir(nx, ny, burst) {
       this.lastStir = performance.now();
-      const x = nx * this.mask.width;
-      const y = ny * this.mask.height;
-      const grad = this.maskCtx.createRadialGradient(x, y, 8, x, y, 110);
-      grad.addColorStop(0, 'rgba(255,255,255,0.45)');
+      const x = nx * this.w;
+      const y = ny * this.h;
+      const rad = burst ? 165 : 120;
+      const grad = this.maskCtx.createRadialGradient(x, y, 10, x, y, rad);
+      grad.addColorStop(0, burst ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.52)');
       grad.addColorStop(1, 'rgba(255,255,255,0)');
       this.maskCtx.fillStyle = grad;
       this.maskCtx.beginPath();
-      this.maskCtx.arc(x, y, 110, 0, Math.PI * 2);
+      this.maskCtx.arc(x, y, rad, 0, Math.PI * 2);
       this.maskCtx.fill();
+
+      if (state.motion && this.ripples.length < 18) {
+        this.ripples.push({ x, y, r: 8, maxR: burst ? 140 : 88, alpha: burst ? 0.35 : 0.22 });
+      }
     }
 
     bindEvents() {
       const box = this.canvas.parentElement;
-      const handle = (e) => {
+      const toNorm = (e) => {
         const r = box.getBoundingClientRect();
-        this.stir((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+        return {
+          x: (e.clientX - r.left) / Math.max(1, r.width),
+          y: (e.clientY - r.top) / Math.max(1, r.height)
+        };
       };
-      box.addEventListener('pointermove', handle, { passive: true });
-      box.addEventListener('pointerdown', handle);
+      box.addEventListener('pointermove', (e) => {
+        const p = toNorm(e);
+        this.stir(p.x, p.y, false);
+      }, { passive: true });
+      box.addEventListener('pointerdown', (e) => {
+        const p = toNorm(e);
+        this.stir(p.x, p.y, true);
+      });
     }
 
     render() {
-      const w = this.canvas.width = 480;
-      const h = this.canvas.height = 600;
+      const w = this.w;
+      const h = this.h;
       const bg = state.dark ? '#1A1A1D' : '#DFDFDA';
 
-      // Gently cloud over when untouched so stirring develops it again
-      if (state.motion && performance.now() - this.lastStir > 2600) {
+      // Gently cloud over when untouched so stirring develops the portrait again
+      if (state.motion && performance.now() - this.lastStir > 3200) {
         this.maskCtx.globalCompositeOperation = 'destination-out';
-        this.maskCtx.fillStyle = 'rgba(0,0,0,0.008)';
+        this.maskCtx.fillStyle = 'rgba(0,0,0,0.007)';
         this.maskCtx.fillRect(0, 0, w, h);
         this.maskCtx.globalCompositeOperation = 'source-over';
       }
 
+      // 1. Base tray background + crisp baseline portrait visibility
       this.ctx.fillStyle = bg;
       this.ctx.fillRect(0, 0, w, h);
-
-      // Composite developed image through mask
       this.ctx.save();
-      this.ctx.drawImage(this.art, 0, 0);
-      this.ctx.globalCompositeOperation = 'destination-in';
-      this.ctx.drawImage(this.mask, 0, 0);
-      this.ctx.restore();
-
-      // Ensure baseline faint visibility even when un-stirred
-      this.ctx.save();
-      this.ctx.globalAlpha = 0.24;
+      this.ctx.globalAlpha = 0.42;
       this.ctx.drawImage(this.art, 0, 0);
       this.ctx.restore();
+
+      // 2. Mask full-contrast developed photo onto offscreen buffer, then composite
+      this.compCtx.clearRect(0, 0, w, h);
+      this.compCtx.globalCompositeOperation = 'source-over';
+      this.compCtx.drawImage(this.art, 0, 0);
+      this.compCtx.globalCompositeOperation = 'destination-in';
+      this.compCtx.drawImage(this.mask, 0, 0);
+      this.compCtx.globalCompositeOperation = 'source-over';
+
+      this.ctx.drawImage(this.comp, 0, 0);
+
+      // 3. Subtle silver-gelatin developer ripples when stirred
+      if (this.ripples.length) {
+        this.ctx.save();
+        for (let i = this.ripples.length - 1; i >= 0; i--) {
+          const rp = this.ripples[i];
+          rp.r += 2.2;
+          rp.alpha *= 0.94;
+          if (rp.alpha < 0.015 || rp.r > rp.maxR) {
+            this.ripples.splice(i, 1);
+            continue;
+          }
+          this.ctx.strokeStyle = state.dark
+            ? `rgba(245, 223, 178, ${rp.alpha.toFixed(3)})`
+            : `rgba(17, 17, 17, ${rp.alpha.toFixed(3)})`;
+          this.ctx.lineWidth = 1.25;
+          this.ctx.beginPath();
+          this.ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          this.ctx.stroke();
+        }
+        this.ctx.restore();
+      }
     }
   }
 

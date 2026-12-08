@@ -130,6 +130,11 @@ img {
   pointer-events: none;
   z-index: 9999;
   mix-blend-mode: difference;
+  transition: opacity 0.16s ease;
+}
+
+html.jrn-arrow-cur .ink-cursor {
+  opacity: 0;
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -1383,8 +1388,8 @@ html.dark .jrn-panel {
   position: absolute;
   top: 0;
   left: 0;
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: var(--accent);
   color: #FFFFFF;
@@ -1392,16 +1397,16 @@ html.dark .jrn-panel {
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  z-index: 6;
+  z-index: 20;
   opacity: 0;
-  transform: translate3d(-50%, -50%, 0) scale(0.6);
-  transition: opacity 0.22s ease, transform 0.22s var(--ease);
-  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+  transform: translate3d(-50%, -50%, 90px) scale(0.6);
+  transition: opacity 0.2s ease, transform 0.2s var(--ease);
+  box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.45);
 }
 
 .jrn-cursor.is-visible {
   opacity: 1;
-  transform: translate3d(-50%, -50%, 0) scale(1);
+  transform: translate3d(-50%, -50%, 90px) scale(1);
 }
 
 .jrn-cursor.is-left .jrn-cursor-mask {

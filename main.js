@@ -607,35 +607,46 @@
   if (jrnCarousel) {
     setMilestone(0, false);
 
-    jrnCarousel.addEventListener('click', (e) => {
+    function getCarouselZone(e) {
       const panel = e.target.closest('.jrn-panel');
-      if (!panel) return;
-      const slot = panel.getAttribute('data-slot');
-      if (slot === 'prev') setMilestone(activeIdx - 1, true);
+      const slot = panel ? panel.getAttribute('data-slot') : '';
+      if (slot === 'prev' || slot === 'next' || slot === 'active') return slot;
+      const rect = jrnCarousel.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+      if (relX < 0.28) return 'prev';
+      if (relX > 0.72) return 'next';
+      return '';
+    }
+
+    jrnCarousel.addEventListener('click', (e) => {
+      const zone = getCarouselZone(e);
+      if (!zone) return;
+      if (zone === 'prev') setMilestone(activeIdx - 1, true);
       else setMilestone(activeIdx + 1, true);
     });
 
-    // Custom circular arrow cursor over side cards + realistic 3D tilt on active card
+    // Custom circular arrow cursor over prev/next wings + 3D tilt on active card
     jrnCarousel.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
-      const panel = e.target.closest('.jrn-panel');
-      const slot = panel ? panel.getAttribute('data-slot') : '';
+      const zone = getCarouselZone(e);
 
       if (jrnCursor) {
-        if (slot === 'prev' || slot === 'next') {
+        if (zone === 'prev' || zone === 'next') {
           const rect = jrnCarousel.getBoundingClientRect();
           jrnCursor.style.left = `${e.clientX - rect.left}px`;
           jrnCursor.style.top = `${e.clientY - rect.top}px`;
           jrnCursor.classList.add('is-visible');
-          jrnCursor.classList.toggle('is-left', slot === 'prev');
+          jrnCursor.classList.toggle('is-left', zone === 'prev');
+          docEl.classList.add('jrn-arrow-cur');
         } else {
           jrnCursor.classList.remove('is-visible');
+          docEl.classList.remove('jrn-arrow-cur');
         }
       }
 
       const activePanel = jrnPanels[activeIdx];
       if (activePanel && motionEnabled) {
-        if (slot === 'active') {
+        if (zone === 'active') {
           const r = activePanel.getBoundingClientRect();
           const nx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
           const ny = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
@@ -648,6 +659,7 @@
 
     jrnCarousel.addEventListener('pointerleave', () => {
       if (jrnCursor) jrnCursor.classList.remove('is-visible');
+      docEl.classList.remove('jrn-arrow-cur');
       if (jrnPanels[activeIdx]) jrnPanels[activeIdx].style.transform = '';
     });
 

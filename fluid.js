@@ -481,8 +481,8 @@
 
   /* --------------------------------------------------------------------------
      3. FOG STAGE CUTOUT (.fog-project .fog-canvas)
-     Transparent drifting mist clouds that vanish when touched/hovered
-     and softly reform back to fog stage on release/leave.
+     Transparent drifting mist clouds + sparks around/behind the fog.
+     On touch/hover: fog parts slightly (not too much) and reforms on exit.
   -------------------------------------------------------------------------- */
   class FogStage {
     constructor(canvas, host, seed) {
@@ -496,12 +496,26 @@
       this.targetDensity = 1;
 
       this.puffs = Array.from({ length: 16 }, (_, i) => ({
-        bx: 0.14 + (i % 4) * 0.24 + (Math.random() - 0.5) * 0.08,
+        bx: 0.16 + (i % 4) * 0.22 + (Math.random() - 0.5) * 0.08,
         by: 0.16 + Math.floor(i / 4) * 0.22 + (Math.random() - 0.5) * 0.08,
-        rx: 0.16 + Math.random() * 0.12,
+        rx: 0.18 + Math.random() * 0.11,
         phase: Math.random() * Math.PI * 2,
         spd: 0.35 + Math.random() * 0.45
       }));
+
+      // Sparks drifting around & behind the fog
+      this.sparks = Array.from({ length: 30 }, (_, i) => {
+        const ang = (Math.PI * 2 * i) / 30 + Math.random() * 0.4;
+        const ring = 0.24 + Math.random() * 0.22;
+        return {
+          ang,
+          ring,
+          r: 1.0 + Math.random() * 2.1,
+          phase: Math.random() * Math.PI * 2,
+          spd: 0.14 + Math.random() * 0.28,
+          twinkle: 1.4 + Math.random() * 2.2
+        };
+      });
 
       this.resize();
       this.render(0);
@@ -509,31 +523,58 @@
 
     resize() {
       const r = this.host.getBoundingClientRect();
-      this.w = Math.max(1, Math.floor(r.width * 1.08));
-      this.h = Math.max(1, Math.floor(r.height * 1.12));
-      this.canvas.width = Math.min(720, this.w);
-      this.canvas.height = Math.min(420, this.h);
+      this.w = Math.max(1, Math.floor(r.width * 1.16));
+      this.h = Math.max(1, Math.floor(r.height * 1.16));
+      this.canvas.width = Math.min(540, Math.max(360, this.w));
+      this.canvas.height = Math.min(675, Math.max(450, this.h));
     }
 
     setRevealed(revealed) {
-      this.targetDensity = revealed ? 0 : 1;
+      // Vanish a little bit (not too much) so atmospheric fog stays visible
+      this.targetDensity = revealed ? 0.46 : 1;
     }
 
     render(dt) {
       if (!this.inView) return;
       this.time += dt;
-      this.density += (this.targetDensity - this.density) * 0.11;
+      this.density += (this.targetDensity - this.density) * 0.1;
 
       const w = this.canvas.width;
       const h = this.canvas.height;
       this.ctx.clearRect(0, 0, w, h);
 
-      if (this.density < 0.015) return;
-
       const dark = state.dark;
       const baseRgb = dark ? '26, 26, 30' : '220, 220, 215';
       const inkRgb = dark ? '245, 223, 178' : '17, 17, 17';
 
+      // 1. Draw drifting sparks behind & around the fog
+      for (const s of this.sparks) {
+        const t = state.motion ? this.time : 0;
+        const a = s.ang + t * s.spd * 0.25;
+        const wobble = Math.sin(t * 0.9 + s.phase) * 0.03;
+        const x = (0.5 + Math.cos(a) * (s.ring + wobble)) * w;
+        const y = (0.5 + Math.sin(a) * (s.ring + wobble)) * h;
+        const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.twinkle + s.phase));
+        const boost = this.targetDensity < 0.8 ? 1.25 : 0.9;
+        const alpha = Math.min(0.92, pulse * 0.72 * boost);
+
+        // Soft spark halo
+        const halo = this.ctx.createRadialGradient(x, y, 0, x, y, s.r * 5.2);
+        halo.addColorStop(0, `rgba(${inkRgb}, ${(alpha * 0.55).toFixed(3)})`);
+        halo.addColorStop(1, `rgba(${inkRgb}, 0)`);
+        this.ctx.fillStyle = halo;
+        this.ctx.beginPath();
+        this.ctx.arc(x, y, s.r * 5.2, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        // Crisp spark core
+        this.ctx.fillStyle = `rgba(${inkRgb}, ${alpha.toFixed(3)})`;
+        this.ctx.beginPath();
+        this.ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        this.ctx.fill();
+      }
+
+      // 2. Draw organic transparent fog clouds over & around the sparks
       for (const p of this.puffs) {
         const t = state.motion ? this.time * p.spd + p.phase : p.phase;
         const cx = (p.bx + Math.sin(t) * 0.045) * w;
@@ -541,7 +582,7 @@
         const rad = p.rx * Math.max(w, h);
 
         const g = this.ctx.createRadialGradient(cx, cy, rad * 0.08, cx, cy, rad);
-        g.addColorStop(0, `rgba(${baseRgb}, ${(0.72 * this.density).toFixed(3)})`);
+        g.addColorStop(0, `rgba(${baseRgb}, ${(0.70 * this.density).toFixed(3)})`);
         g.addColorStop(0.58, `rgba(${inkRgb}, ${(0.08 * this.density).toFixed(3)})`);
         g.addColorStop(1, `rgba(${baseRgb}, 0)`);
 

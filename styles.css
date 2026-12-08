@@ -704,9 +704,11 @@ html.dark .over {
 }
 
 .w-stack {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(56px, 10vh, 96px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(270px, 430px));
+  justify-content: center;
+  align-items: center;
+  gap: clamp(28px, 6vw, 88px);
 }
 
 .pulse-dot {
@@ -723,15 +725,17 @@ html.dark .over {
 }
 
 /* ==========================================================================
-   FOG-REVEAL TRANSPARENT CUTOUT PROJECT STAGE
-   At rest: only the project title shows through drifting transparent fog.
-   On touch/hover: fog vanishes, revealing staggered short descriptions.
+   FOG-REVEAL TRANSPARENT CUTOUT PROJECT STAGE (Portrait-sized, side-by-side)
+   At rest: only the project title shows through drifting transparent fog + sparks.
+   On touch/hover: fog parts slightly (not completely) to reveal staggered copy.
    ========================================================================== */
 .fog-project {
   position: relative;
   width: 100%;
-  min-height: clamp(380px, 50vh, 470px);
-  padding: clamp(32px, 5vw, 56px);
+  max-width: clamp(270px, 31vw, 430px);
+  aspect-ratio: 4 / 5;
+  margin: 0 auto;
+  padding: clamp(20px, 2.5vw, 32px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -750,17 +754,17 @@ html.dark .over {
 
 .fog-canvas {
   position: absolute;
-  inset: -6% -4%;
-  width: 108%;
-  height: 112%;
+  inset: -8% -8%;
+  width: 116%;
+  height: 116%;
   pointer-events: none;
   z-index: 3;
   transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
 }
 
 .fog-project.is-revealed .fog-canvas {
-  opacity: 0.08;
-  transform: scale(1.04);
+  opacity: 0.62;
+  transform: scale(1.02);
 }
 
 .fog-title-layer {
@@ -770,13 +774,13 @@ html.dark .over {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
+  gap: 8px;
   pointer-events: none;
-  transition: transform 0.6s var(--ease);
+  transition: transform 0.55s var(--ease);
 }
 
 .fog-project.is-revealed .fog-title-layer {
-  transform: scale(0.94);
+  transform: scale(0.95);
 }
 
 .fog-index {
@@ -789,16 +793,16 @@ html.dark .over {
 
 .fog-title {
   margin: 0;
-  font-size: clamp(38px, 6.2vw, 94px);
+  font-size: clamp(28px, 3.1vw, 46px);
   font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: -0.025em;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--ink);
 }
 
 .fog-cue {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -810,13 +814,13 @@ html.dark .over {
   opacity: 0;
 }
 
-/* Staggered short descriptions at different asymmetric positions */
+/* Staggered short descriptions inside the portrait-sized stage */
 .fog-node {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   opacity: 0;
-  filter: blur(10px);
-  transform: translateY(10px) scale(0.97);
+  filter: blur(8px);
+  transform: translateY(8px) scale(0.97);
   pointer-events: none;
   transition: opacity 0.55s var(--ease), filter 0.55s var(--ease), transform 0.55s var(--ease);
 }
@@ -829,63 +833,54 @@ html.dark .over {
 
 .fog-tag,
 .fog-meta {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
   border-bottom: 1px solid var(--line);
-  padding-bottom: 6px;
+  padding-bottom: 5px;
+  max-width: 88%;
 }
 
 .fog-summary {
   margin: 0;
-  max-width: 34ch;
-  font-size: clamp(14px, 1.3vw, 17px);
-  line-height: 1.5;
+  max-width: 28ch;
+  font-size: clamp(13px, 1.05vw, 15px);
+  line-height: 1.45;
   color: var(--ink);
 }
 
 .fog-pos-tl {
-  top: 7%;
-  left: 2%;
+  top: 6%;
+  left: 4%;
 }
 
 .fog-pos-tr {
-  top: 7%;
-  right: 2%;
+  top: 6%;
+  right: 4%;
   text-align: right;
 }
 
-.fog-pos-ml {
-  top: 74%;
-  left: 2%;
-  transform: translateY(-50%) scale(0.97);
+.fog-pos-ul {
+  top: 20%;
+  left: 4%;
 }
 
-.fog-project.is-revealed .fog-pos-ml {
-  transform: translateY(-50%) scale(1);
-}
-
-.fog-pos-mr {
-  top: 24%;
-  right: 2%;
+.fog-pos-ur {
+  top: 20%;
+  right: 4%;
   text-align: right;
-  transform: translateY(-50%) scale(0.97);
-}
-
-.fog-project.is-revealed .fog-pos-mr {
-  transform: translateY(-50%) scale(1);
 }
 
 .fog-pos-bl {
   bottom: 7%;
-  left: 2%;
+  left: 4%;
 }
 
 .fog-pos-br {
   bottom: 7%;
-  right: 2%;
+  right: 4%;
   text-align: right;
 }
 
@@ -1635,37 +1630,13 @@ html.dark .pool .pill-sm:hover {
     width: 60px;
     height: 60px;
   }
+  .w-stack {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
   .fog-project {
-    min-height: auto;
-    padding: 36px 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-  .fog-title-layer {
-    order: -1;
-    align-items: flex-start;
-    text-align: left;
-  }
-  .fog-node,
-  .fog-pos-tl,
-  .fog-pos-tr,
-  .fog-pos-ml,
-  .fog-pos-mr,
-  .fog-pos-bl,
-  .fog-pos-br,
-  .fog-project.is-revealed .fog-pos-ml,
-  .fog-project.is-revealed .fog-pos-mr {
-    position: relative;
-    top: auto;
-    right: auto;
-    bottom: auto;
-    left: auto;
-    text-align: left;
-    transform: translateY(8px) scale(0.98);
-  }
-  .fog-project.is-revealed .fog-node {
-    transform: translateY(0) scale(1);
+    max-width: 340px;
+    aspect-ratio: 4 / 5;
   }
   .ab-stage {
     min-height: 0;

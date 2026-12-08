@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="js">
+<html lang="en" class="js is-preloading">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,8 +10,17 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/uncut-sans@5.2.5/500.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/uncut-sans@5.2.5/600.css" />
   <link rel="stylesheet" href="styles.css" />
+  <noscript><style>.preloader{display:none!important}</style></noscript>
 </head>
 <body>
+  <!-- Preloader Curtain: loads black, then collapses into portfolio cursor -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner" id="preloaderInner">
+      <span class="preloader-name">SANTHOSH KUMAR</span>
+      <span class="preloader-count" id="preloaderCount">00</span>
+    </div>
+  </div>
+
   <!-- Custom Ink Cursor Canvas -->
   <canvas id="inkCursor" class="ink-cursor" aria-hidden="true"></canvas>
 

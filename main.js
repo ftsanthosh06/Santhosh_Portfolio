@@ -10,6 +10,78 @@
   let motionEnabled = !prefersReduced;
 
   /* --------------------------------------------------------------------------
+     0. PRELOADER: BLACK SCREEN -> TRANSFORMS INTO PORTFOLIO CURSOR
+  -------------------------------------------------------------------------- */
+  const preloader = document.getElementById('preloader');
+  const preloaderCount = document.getElementById('preloaderCount');
+  let preX = window.innerWidth / 2;
+  let preY = window.innerHeight / 2;
+  let pointerMovedDuringIntro = false;
+
+  const trackIntroPointer = (e) => {
+    preX = e.clientX;
+    preY = e.clientY;
+    pointerMovedDuringIntro = true;
+  };
+  window.addEventListener('pointermove', trackIntroPointer, { passive: true });
+
+  function finishPreloader() {
+    if (!preloader) {
+      docEl.classList.remove('is-preloading');
+      return;
+    }
+    docEl.style.setProperty('--pre-x', `${preX}px`);
+    docEl.style.setProperty('--pre-y', `${preY}px`);
+
+    if (prefersReduced) {
+      docEl.classList.remove('is-preloading');
+      preloader.classList.add('is-done');
+      setTimeout(() => { preloader.style.display = 'none'; }, 280);
+      window.removeEventListener('pointermove', trackIntroPointer);
+      return;
+    }
+
+    // Trigger circular black-curtain collapse down to the 7px cursor dot
+    requestAnimationFrame(() => {
+      preloader.classList.add('is-collapsing');
+      docEl.classList.remove('is-preloading');
+    });
+
+    // At the exact collapse end, hand off to live #inkCursor at (preX, preY)
+    setTimeout(() => {
+      if (window.PortfolioFluid && window.PortfolioFluid.seedCursor) {
+        window.PortfolioFluid.seedCursor(preX, preY);
+      }
+      preloader.classList.add('is-done');
+      window.removeEventListener('pointermove', trackIntroPointer);
+      setTimeout(() => { preloader.style.display = 'none'; }, 280);
+    }, 1030);
+  }
+
+  if (preloader && preloaderCount) {
+    if (prefersReduced) {
+      preloaderCount.textContent = '100';
+      finishPreloader();
+    } else {
+      const start = performance.now();
+      const countDur = 520;
+      const tickCount = (now) => {
+        const p = Math.min(1, (now - start) / countDur);
+        const eased = 1 - Math.pow(1 - p, 2);
+        preloaderCount.textContent = String(Math.round(eased * 100)).padStart(2, '0');
+        if (p < 1) {
+          requestAnimationFrame(tickCount);
+        } else {
+          setTimeout(finishPreloader, 110);
+        }
+      };
+      requestAnimationFrame(tickCount);
+    }
+  } else {
+    docEl.classList.remove('is-preloading');
+  }
+
+  /* --------------------------------------------------------------------------
      1. THEME TOGGLE WITH VIEW TRANSITIONS RADIAL WIPE
   -------------------------------------------------------------------------- */
   const themeBtn = document.getElementById('themeToggle');
@@ -77,20 +149,21 @@
   function stepSmoothScroll() {
     if (!isAnimatingScroll) return;
     const diff = targetY - currentY;
-    if (Math.abs(diff) < 0.6) {
+    if (Math.abs(diff) < 0.25) {
       currentY = targetY;
       window.scrollTo(0, Math.round(currentY));
       isAnimatingScroll = false;
       scheduleScrollUpdate();
       return;
     }
-    currentY += diff * 0.13;
+    currentY += diff * 0.095;
     window.scrollTo(0, currentY);
     scheduleScrollUpdate();
     requestAnimationFrame(stepSmoothScroll);
   }
 
   function scrollToTarget(y) {
+    if (docEl.classList.contains('is-preloading')) return;
     targetY = Math.max(0, Math.min(maxScrollY(), y));
     if (!motionEnabled) {
       window.scrollTo(0, targetY);
@@ -108,6 +181,10 @@
   window.addEventListener(
     'wheel',
     (e) => {
+      if (docEl.classList.contains('is-preloading')) {
+        e.preventDefault();
+        return;
+      }
       if (!motionEnabled || e.ctrlKey) return;
       e.preventDefault();
       if (!isAnimatingScroll) {
@@ -119,6 +196,24 @@
     },
     { passive: false }
   );
+
+  // Smooth keyboard scrolling (ArrowUp / ArrowDown / PageUp / PageDown / Space)
+  window.addEventListener('keydown', (e) => {
+    if (!motionEnabled || docEl.classList.contains('is-preloading')) return;
+    if (e.target.closest('input, textarea, select, [tabindex="0"]')) return;
+    let delta = 0;
+    if (e.key === 'ArrowDown') delta = 120;
+    else if (e.key === 'ArrowUp') delta = -120;
+    else if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) delta = window.innerHeight * 0.82;
+    else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) delta = -window.innerHeight * 0.82;
+    else return;
+    e.preventDefault();
+    if (!isAnimatingScroll) {
+      currentY = window.scrollY;
+      targetY = currentY;
+    }
+    scrollToTarget(targetY + delta);
+  });
 
   // Sync smooth scroll target if user drags scrollbar or uses keyboard
   window.addEventListener(
@@ -734,8 +829,25 @@
   });
 
   /* --------------------------------------------------------------------------
-     12. BOOT FLUID SIMULATIONS
+     12. SMOOTH SECTION REVEALS & BOOT FLUID SIMULATIONS
   -------------------------------------------------------------------------- */
+  const revealTargets = document.querySelectorAll('.ab-lead, .ab-side, .comp-row, .jrn-shell');
+  if ('IntersectionObserver' in window && revealTargets.length) {
+    revealTargets.forEach((el) => el.classList.add('reveal-soft'));
+    const revIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-shown');
+            revIo.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -4% 0px' }
+    );
+    revealTargets.forEach((el) => revIo.observe(el));
+  }
+
   if (window.PortfolioFluid) {
     window.PortfolioFluid.init();
     if (savedTheme === 'dark') {

@@ -626,6 +626,18 @@
 
   global.PortfolioFluid = {
     init: initFluid,
+    seedCursor(x, y) {
+      if (!state.cursor) return;
+      state.cursor.x = x;
+      state.cursor.y = y;
+      state.cursor.tx = x;
+      state.cursor.ty = y;
+      state.cursor.radius = 7;
+      state.cursor.targetRadius = 7;
+      state.cursor.trail.forEach((p) => { p.x = x; p.y = y; });
+      state.cursor.visible = true;
+      state.cursor.render();
+    },
     setDark(isDark) {
       state.dark = !!isDark;
       if (state.tray) {

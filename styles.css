@@ -120,6 +120,91 @@ img {
 }
 
 /* ==========================================================================
+   PRELOADER CURTAIN (Black screen -> collapses into portfolio cursor)
+   ========================================================================== */
+html.is-preloading,
+html.is-preloading body {
+  overflow: hidden;
+}
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: #0B0B0D;
+  color: #E9E9E6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: circle(150vmax at var(--pre-x, 50vw) var(--pre-y, 50vh));
+  transition:
+    clip-path 1.05s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.26s ease;
+  will-change: clip-path, opacity;
+}
+
+.preloader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition: opacity 0.24s ease, transform 0.35s var(--ease);
+}
+
+.preloader-name {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.preloader-count {
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.preloader.is-collapsing .preloader-inner {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.preloader.is-collapsing {
+  clip-path: circle(7px at var(--pre-x, 50vw) var(--pre-y, 50vh));
+  pointer-events: none;
+}
+
+.preloader.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Smooth Hero & Section Entrances */
+html.is-preloading .pool-hero .over {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+.pool-hero .over {
+  transition: opacity 0.9s var(--ease) 0.22s, transform 1s var(--ease) 0.22s;
+}
+
+.reveal-soft {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
+  will-change: opacity, transform;
+}
+
+.reveal-soft.is-shown {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
    CUSTOM INK CURSOR
    ========================================================================== */
 .ink-cursor {

@@ -1835,7 +1835,7 @@ html.dark .pool .pill-sm:hover {
 }
 
 /* ==========================================================================
-   IN-PAGE FLOATING & SHAKING RESUME VIEWER WITH PHOTO ASIDE
+   IN-PAGE FOG-REVEAL RESUME VIEWER (3D Bent + Transparent Cutout Photo)
    ========================================================================== */
 .res-modal[hidden] {
   display: none;
@@ -1848,19 +1848,49 @@ html.dark .pool .pill-sm:hover {
   display: flex;
   align-items: stretch;
   justify-content: center;
+  opacity: 0;
+  transition: opacity 0.42s var(--ease);
+}
+
+.res-modal.is-open {
+  opacity: 1;
 }
 
 .res-backdrop {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 
+/* Atmospheric fog veil that clears away smoothly after opening */
+.res-fog-veil {
+  position: fixed;
+  inset: -10%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 1;
+  transform: scale(1);
+  background:
+    radial-gradient(circle at 28% 35%, color-mix(in srgb, var(--bg) 96%, transparent) 0%, transparent 52%),
+    radial-gradient(circle at 72% 45%, color-mix(in srgb, var(--bg-2) 94%, transparent) 0%, transparent 56%),
+    radial-gradient(circle at 50% 72%, color-mix(in srgb, var(--bg) 95%, transparent) 0%, transparent 60%),
+    color-mix(in srgb, var(--bg) 86%, transparent);
+  filter: blur(22px);
+  transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 1.2s;
+  will-change: opacity, transform;
+}
+
+.res-modal.is-fog-cleared .res-fog-veil {
+  opacity: 0;
+  transform: scale(1.14);
+  visibility: hidden;
+}
+
 .res-viewport {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: 100%;
   height: 100%;
   overflow-y: auto;
@@ -1902,78 +1932,92 @@ html.dark .pool .pill-sm:hover {
   width: 100%;
   max-width: 1120px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
+  grid-template-columns: minmax(0, 1fr) 330px;
   gap: clamp(24px, 4vw, 48px);
   align-items: start;
+  perspective: 1400px;
+  transform-style: preserve-3d;
 }
 
 .res-paper {
   position: relative;
   padding: clamp(24px, 4vw, 48px);
-  border-radius: 20px;
+  border-radius: 24px;
   border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
   background: linear-gradient(155deg, color-mix(in srgb, var(--bg) 97%, #ffffff 3%), color-mix(in srgb, var(--bg-2) 94%, var(--accent-soft)));
   color: var(--text);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 30px 70px -28px rgba(0, 0, 0, 0.36);
-  animation: resFloatShake 5.8s ease-in-out infinite;
-  will-change: transform;
+    0 32px 72px -28px rgba(0, 0, 0, 0.34);
+  opacity: 0;
+  filter: blur(12px);
+  transform: rotateY(10deg) rotateX(2deg) translate3d(0, 26px, -40px) scale(0.96);
+  transition:
+    opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    filter 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+  will-change: transform, opacity, filter;
+}
+
+.res-modal.is-open .res-paper {
+  opacity: 1;
+  filter: blur(0);
+  transform: rotateY(5deg) rotateX(1deg) translate3d(0, 0, 12px) scale(1);
+}
+
+.res-modal.is-open .res-paper:hover {
+  transform: rotateY(1.8deg) rotateX(0.4deg) translate3d(0, -3px, 20px) scale(1);
 }
 
 html.dark .res-paper {
   background: linear-gradient(155deg, color-mix(in srgb, var(--bg-2) 95%, #ffffff 3%), color-mix(in srgb, var(--bg) 94%, var(--accent-soft)));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 32px 72px -28px rgba(0, 0, 0, 0.8);
-}
-
-.res-paper.is-shaking,
-.res-photo-card.is-shaking {
-  animation: resShakeBurst 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both, resFloatShake 5.8s ease-in-out infinite 0.55s;
+    0 34px 74px -28px rgba(0, 0, 0, 0.8);
 }
 
 .res-aside {
   position: sticky;
   top: 24px;
+  transform-style: preserve-3d;
 }
 
-.res-photo-card {
-  padding: 18px;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--line));
-  background: linear-gradient(160deg, color-mix(in srgb, var(--bg) 95%, #ffffff 5%), color-mix(in srgb, var(--bg-2) 92%, var(--accent-soft)));
-  box-shadow: 0 26px 56px -24px rgba(0, 0, 0, 0.34);
-  animation: resPhotoFloatShake 4.8s ease-in-out infinite;
-  will-change: transform;
+/* Frameless transparent cutout angled inward toward viewer & resume */
+.res-cutout-wrap {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  filter: blur(12px);
+  transform: rotateY(-14deg) rotateX(2deg) translate3d(0, 28px, -30px) scale(0.95);
+  transition:
+    opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
+    filter 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+  will-change: transform, opacity, filter;
 }
 
-html.dark .res-photo-card {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--bg-2) 94%, #ffffff 3%), color-mix(in srgb, var(--bg) 92%, var(--accent-soft)));
+.res-modal.is-open .res-cutout-wrap {
+  opacity: 1;
+  filter: blur(0);
+  transform: rotateY(-8.5deg) rotateX(1.2deg) translate3d(0, 0, 26px) scale(1);
 }
 
-.res-photo-frame {
+.res-photo-canvas {
   width: 100%;
   aspect-ratio: 4 / 5;
-  border-radius: 14px;
-  overflow: hidden;
+  display: block;
   background: transparent;
-}
-
-.res-photo-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(1) contrast(1.06);
 }
 
 .res-aside-meta {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-top: 14px;
-  margin-top: 14px;
+  padding-top: 10px;
+  margin-top: 4px;
   border-top: 1px solid var(--line);
+  text-align: center;
 }
 
 .res-aside-name {
@@ -1994,34 +2038,6 @@ html.dark .res-photo-card {
   font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--muted);
-}
-
-@keyframes resFloatShake {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  20% { transform: translate3d(-1.5px, -5px, 0) rotate(-0.22deg); }
-  24% { transform: translate3d(2px, -6px, 0) rotate(0.28deg); }
-  28% { transform: translate3d(-1.5px, -5.5px, 0) rotate(-0.18deg); }
-  50% { transform: translate3d(0, -8px, 0) rotate(0.15deg); }
-  74% { transform: translate3d(1.8px, -4px, 0) rotate(0.25deg); }
-  78% { transform: translate3d(-1.8px, -3.5px, 0) rotate(-0.2deg); }
-}
-
-@keyframes resPhotoFloatShake {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  25% { transform: translate3d(2px, -7px, 0) rotate(0.55deg); }
-  30% { transform: translate3d(-2.5px, -8px, 0) rotate(-0.6deg); }
-  55% { transform: translate3d(0, -11px, 0) rotate(0.3deg); }
-  80% { transform: translate3d(-2px, -4px, 0) rotate(-0.45deg); }
-  85% { transform: translate3d(2px, -3px, 0) rotate(0.4deg); }
-}
-
-@keyframes resShakeBurst {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  15% { transform: translate3d(-5px, -2px, 0) rotate(-0.7deg); }
-  30% { transform: translate3d(5px, 2px, 0) rotate(0.7deg); }
-  45% { transform: translate3d(-4px, 1px, 0) rotate(-0.45deg); }
-  60% { transform: translate3d(4px, -1px, 0) rotate(0.45deg); }
-  75% { transform: translate3d(-2px, 1px, 0) rotate(-0.25deg); }
 }
 
 /* Resume Typography Inside Sheet */
@@ -2143,6 +2159,12 @@ html.dark .res-photo-card {
 @media (max-width: 860px) {
   .res-stage {
     grid-template-columns: 1fr;
+    perspective: none;
+  }
+  .res-modal.is-open .res-paper,
+  .res-modal.is-open .res-paper:hover,
+  .res-modal.is-open .res-cutout-wrap {
+    transform: none;
   }
   .res-aside {
     position: relative;
@@ -2421,9 +2443,13 @@ html.dark .res-photo-card {
   }
   .arrow-dn,
   .pulse-dot,
-  .tgl-knob,
-  .res-paper,
-  .res-photo-card {
+  .tgl-knob {
     animation: none;
+  }
+  .res-fog-veil,
+  .res-paper,
+  .res-cutout-wrap {
+    transition: none;
+    filter: none;
   }
 }

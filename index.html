@@ -465,10 +465,11 @@
   </main>
 
   <!-- =========================================================
-       IN-PAGE FLOATING & SHAKING RESUME VIEWER WITH PHOTO ASIDE
+       IN-PAGE FOG-REVEAL RESUME VIEWER WITH TRANSPARENT CUTOUT ASIDE
   ========================================================== -->
   <div class="res-modal" id="resumeModal" role="dialog" aria-modal="true" aria-labelledby="resModalTitle" hidden>
     <div class="res-backdrop" id="resBackdrop"></div>
+    <div class="res-fog-veil" id="resFogVeil" aria-hidden="true"></div>
     <div class="res-viewport" id="resViewport">
       <div class="res-topbar">
         <span class="res-topbar-label">DOSSIER // FULL RESUME</span>
@@ -479,7 +480,7 @@
       </div>
 
       <div class="res-stage" id="resStage">
-        <!-- Left: Floating & Shaking Theme-Matched Resume Document -->
+        <!-- Left: Outward/Inward 3D Bent Theme-Matched Resume Sheet -->
         <article class="res-paper" id="resPaper">
           <header class="res-head">
             <h2 id="resModalTitle">SANTHOSH KUMAR</h2>
@@ -587,12 +588,10 @@
           </section>
         </article>
 
-        <!-- Right: Photo Aside of the Resume (also floating & shaking) -->
+        <!-- Right: Frameless Transparent Portrait Cutout Aside the Resume -->
         <aside class="res-aside" id="resAside">
-          <div class="res-photo-card">
-            <div class="res-photo-frame">
-              <img src="santhosh-portrait.jpg" alt="Santhosh Kumar portrait" />
-            </div>
+          <div class="res-cutout-wrap">
+            <canvas id="resPhotoCanvas" class="res-photo-canvas" aria-label="Transparent portrait cutout of Santhosh Kumar"></canvas>
             <div class="res-aside-meta">
               <span class="res-aside-name">SANTHOSH KUMAR</span>
               <span class="res-aside-role">FULL-STACK DEVELOPER</span>

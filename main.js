@@ -848,48 +848,59 @@
   });
 
   /* --------------------------------------------------------------------------
-     12. IN-PAGE FLOATING & SHAKING RESUME VIEWER
+     12. IN-PAGE FOG-REVEAL RESUME VIEWER (3D Bent + Transparent Cutout Photo)
   -------------------------------------------------------------------------- */
-  const resPaper = document.getElementById('resPaper');
-  const resPhotoCard = document.querySelector('#resAside .res-photo-card');
   const resClose = document.getElementById('resClose');
   const resBackdrop = document.getElementById('resBackdrop');
   const resViewport = document.getElementById('resViewport');
-
-  function triggerResumeShake() {
-    if (!motionEnabled) return;
-    [resPaper, resPhotoCard].forEach((el) => {
-      if (!el) return;
-      el.classList.remove('is-shaking');
-      void el.offsetWidth;
-      el.classList.add('is-shaking');
-    });
-  }
+  let fogClearTimer = 0;
+  let closeHideTimer = 0;
 
   function openResumeModal(e) {
     if (!resumeModal) return;
     if (e) e.preventDefault();
+    clearTimeout(fogClearTimer);
+    clearTimeout(closeHideTimer);
+
+    resumeModal.classList.remove('is-open', 'is-fog-cleared');
     resumeModal.hidden = false;
     document.body.style.overflow = 'hidden';
     if (resViewport) resViewport.scrollTop = 0;
-    triggerResumeShake();
+
+    if (window.PortfolioFluid && window.PortfolioFluid.syncResumePhoto) {
+      window.PortfolioFluid.syncResumePhoto();
+    }
+
+    // Smoothly emerge from the fog, then vanish the fog completely
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resumeModal.classList.add('is-open');
+        fogClearTimer = setTimeout(() => {
+          resumeModal.classList.add('is-fog-cleared');
+        }, prefersReduced ? 0 : 280);
+      });
+    });
+
     if (resClose) resClose.focus();
   }
 
   function closeResumeModal() {
     if (!resumeModal) return;
-    resumeModal.hidden = true;
+    clearTimeout(fogClearTimer);
+    clearTimeout(closeHideTimer);
+    resumeModal.classList.remove('is-open', 'is-fog-cleared');
     document.body.style.overflow = '';
+    closeHideTimer = setTimeout(() => {
+      if (!resumeModal.classList.contains('is-open')) {
+        resumeModal.hidden = true;
+      }
+    }, prefersReduced ? 0 : 380);
   }
 
   document.querySelectorAll('.js-open-resume').forEach((trigger) => {
     trigger.addEventListener('click', openResumeModal);
   });
 
-  if (resPhotoCard) {
-    resPhotoCard.addEventListener('pointerenter', triggerResumeShake);
-    resPhotoCard.addEventListener('click', triggerResumeShake);
-  }
   if (resClose) resClose.addEventListener('click', closeResumeModal);
   if (resBackdrop) resBackdrop.addEventListener('click', closeResumeModal);
   window.addEventListener('keydown', (e) => {

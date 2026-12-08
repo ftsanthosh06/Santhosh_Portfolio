@@ -296,6 +296,7 @@
         this.photoLoaded = true;
         this.drawArtwork();
         this.render();
+        syncResumeCanvas();
       };
       this.photo.src = 'santhosh-portrait.jpg';
 
@@ -624,8 +625,19 @@
     requestAnimationFrame(tick);
   }
 
+  function syncResumeCanvas() {
+    const c = document.getElementById('resPhotoCanvas');
+    if (!c || !state.tray) return;
+    c.width = state.tray.w;
+    c.height = state.tray.h;
+    const ctx = c.getContext('2d', { alpha: true });
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.drawImage(state.tray.art, 0, 0);
+  }
+
   global.PortfolioFluid = {
     init: initFluid,
+    syncResumePhoto: syncResumeCanvas,
     seedCursor(x, y) {
       if (!state.cursor) return;
       state.cursor.x = x;
@@ -644,6 +656,7 @@
         state.tray.drawArtwork();
         state.tray.render();
       }
+      syncResumeCanvas();
       state.pools.forEach((p) => p.render());
     },
     setMotion(enabled) {

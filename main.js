@@ -34,9 +34,13 @@
       docEl.style.setProperty('--vt-y', `${rect.top + rect.height / 2}px`);
 
       if (document.startViewTransition && motionEnabled) {
-        document.startViewTransition(() => applyTheme(nextDark));
+        document.startViewTransition(() => {
+          applyTheme(nextDark);
+          updateMotionpath();
+        });
       } else {
         applyTheme(nextDark);
+        updateMotionpath();
       }
     });
   }
@@ -172,99 +176,120 @@
   }
 
   /* --------------------------------------------------------------------------
-     6. CRISS-CROSS MONOCHROME ROADWAY GENERATOR (2023 – 2027+)
+     6. SELECTED WORK MOTIONPATH & GRADIENT WAVE (May Prosperi style)
   -------------------------------------------------------------------------- */
-  const roadwayStage = document.getElementById('roadwayStage');
-  const roadwaySvg = document.getElementById('roadwaySvg');
-  const roadAsphalt = document.getElementById('roadAsphalt');
-  const roadEdges = document.getElementById('roadEdges');
-  const roadDashes = document.getElementById('roadDashes');
-  const roadProgress = document.getElementById('roadProgress');
-  const roadFuture = document.getElementById('roadFuture');
-  const roadStops = Array.from(document.querySelectorAll('.road-stop'));
-  let roadPathLength = 0;
+  const workSec = document.getElementById('work');
+  const mpWaveTitle = document.getElementById('mpWaveTitle');
+  const mpSvg = document.getElementById('mpSvg');
+  const mpCurvePath = document.getElementById('mpCurvePath');
+  const mpCards = Array.from(document.querySelectorAll('#mpCards .mp-card'));
+  const mpAction = document.getElementById('mpAction');
+  const mpBtnText = document.querySelector('#mpBtn .mp-btn-text');
+  let mpChars = [];
+  let mpTotalLen = 0;
 
-  function buildRoadwayPath() {
-    if (!roadwayStage || !roadwaySvg || !roadStops.length) return;
-    const stageRect = roadwayStage.getBoundingClientRect();
-    const w = stageRect.width;
-    const h = stageRect.height;
-    roadwaySvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-
-    const isMobile = window.innerWidth <= 960;
-    const pts = roadStops.map((stop, idx) => {
-      const node = stop.querySelector('.road-node');
-      const r = (node || stop).getBoundingClientRect();
-      let x = r.left - stageRect.left + r.width / 2;
-      const y = r.top - stageRect.top + r.height / 2;
-
-      // Subtle criss-cross lateral sway on desktop while passing cleanly through nodes
-      if (!isMobile && idx < roadStops.length - 1) {
-        const offset = stop.classList.contains('is-left') ? -54 : 54;
-        if (node) node.style.transform = `translateX(${offset}px)`;
-        x += offset;
-      } else if (node) {
-        node.style.transform = '';
-      }
-      return { x, y };
-    });
-
-    // Main completed roadway path: 2023 -> 2024 -> 2025 -> 2026
-    const mainEnd = Math.max(1, pts.length - 1);
-    let mainD = `M ${pts[0].x.toFixed(1)} ${Math.max(0, pts[0].y - 36).toFixed(1)} L ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-
-    for (let i = 0; i < mainEnd - 1; i++) {
-      const a = pts[i];
-      const b = pts[i + 1];
-      const midY = (a.y + b.y) / 2;
-      // Wide criss-cross S-curve sweep
-      const swing = isMobile ? 0 : (i % 2 === 0 ? -95 : 95);
-      mainD += ` C ${(a.x + swing).toFixed(1)} ${midY.toFixed(1)}, ${(b.x - swing).toFixed(1)} ${midY.toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-    }
-
-    // Continuing horizon path: 2026 -> 2027 -> open forward road
-    const lastMain = pts[mainEnd - 1];
-    const horizon = pts[pts.length - 1];
-    const hMidY = (lastMain.y + horizon.y) / 2;
-    const futureD = `M ${lastMain.x.toFixed(1)} ${lastMain.y.toFixed(1)} C ${lastMain.x.toFixed(1)} ${hMidY.toFixed(1)}, ${horizon.x.toFixed(1)} ${hMidY.toFixed(1)}, ${horizon.x.toFixed(1)} ${horizon.y.toFixed(1)} L ${horizon.x.toFixed(1)} ${(horizon.y + 84).toFixed(1)}`;
-
-    [roadAsphalt, roadEdges, roadDashes, roadProgress].forEach((el) => {
-      if (el) el.setAttribute('d', mainD);
-    });
-    if (roadFuture) roadFuture.setAttribute('d', futureD);
-
-    if (roadProgress) {
-      roadPathLength = roadProgress.getTotalLength();
-      roadProgress.style.strokeDasharray = `${roadPathLength}`;
-      updateRoadProgress();
-    }
+  if (mpWaveTitle) {
+    const raw = (mpWaveTitle.textContent || '').trim();
+    const words = raw.split(/\s+/);
+    mpWaveTitle.innerHTML = words
+      .map(
+        (word) =>
+          `<span class="mp-word" aria-hidden="true">${Array.from(word)
+            .map((ch) => `<span class="mp-ch">${ch}</span>`)
+            .join('')}</span>`
+      )
+      .join(' ');
+    mpChars = Array.from(mpWaveTitle.querySelectorAll('.mp-ch'));
   }
 
-  function updateRoadProgress() {
-    if (!roadwayStage || !roadProgress || !roadPathLength) return;
-    const rect = roadwayStage.getBoundingClientRect();
+  if (mpBtnText) {
+    const text = mpBtnText.getAttribute('data-split-text') || mpBtnText.textContent || '';
+    mpBtnText.innerHTML = Array.from(text)
+      .map((ch, i) =>
+        ch === ' '
+          ? `<span class="mp-split-char" style="--char:${i}">&nbsp;</span>`
+          : `<span class="mp-split-char" style="--char:${i}">${ch}</span>`
+      )
+      .join('');
+  }
+
+  if (mpCurvePath) {
+    mpTotalLen = mpCurvePath.getTotalLength();
+  }
+
+  function updateMotionpath() {
+    if (!workSec) return;
     const vh = window.innerHeight || 900;
-    const progress = Math.max(0, Math.min(1, (vh * 0.72 - rect.top) / Math.max(1, rect.height * 0.78)));
-    roadProgress.style.strokeDashoffset = `${(roadPathLength * (1 - progress)).toFixed(1)}`;
-  }
+    const rect = workSec.getBoundingClientRect();
+    const dark = docEl.classList.contains('dark');
 
-  // Reveal milestone banners as they enter viewport
-  if ('IntersectionObserver' in window && roadStops.length) {
-    const roadIo = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add('is-in');
-        });
-      },
-      { threshold: 0.18, rootMargin: '0px 0px -6% 0px' }
-    );
-    roadStops.forEach((s) => roadIo.observe(s));
-  } else {
-    roadStops.forEach((s) => s.classList.add('is-in'));
+    // 1. Gradient Wave Sweep across split title characters
+    if (mpChars.length) {
+      const waveStart = vh * 0.92;
+      const waveEnd = vh * 0.25;
+      const wp = Math.max(0, Math.min(1, (waveStart - rect.top) / Math.max(1, waveStart - waveEnd + vh * 0.65)));
+      const head = wp * (mpChars.length + 10) - 4;
+      for (let i = 0; i < mpChars.length; i++) {
+        const dist = head - i;
+        if (dist <= 0) {
+          mpChars[i].style.color = dark ? 'rgba(233, 233, 230, 0.2)' : 'rgba(17, 17, 17, 0.2)';
+        } else if (dist < 6) {
+          // Warm gold/accent crest as wave passes
+          mpChars[i].style.color = dark ? '#D8BC86' : '#8B7A41';
+        } else {
+          mpChars[i].style.color = dark ? '#E9E9E6' : '#111111';
+        }
+      }
+    }
+
+    // 2. Curved Motionpath travel on desktop (> 680px)
+    const span = Math.max(1, workSec.offsetHeight - vh);
+    const p = Math.max(0, Math.min(1, -rect.top / span));
+
+    if (mpAction) {
+      mpAction.setAttribute('data-shown', p >= 0.72 || window.innerWidth <= 680 ? 'true' : 'false');
+    }
+
+    if (window.innerWidth <= 680 || !mpCurvePath || !mpSvg || !mpTotalLen) return;
+
+    const svgRect = mpSvg.getBoundingClientRect();
+    const visualRect = mpSvg.parentElement.getBoundingClientRect();
+    const scaleX = svgRect.width / 1366;
+    const scaleY = svgRect.height / 603;
+    const offX = svgRect.left - visualRect.left;
+    const offY = svgRect.top - visualRect.top;
+
+    // 4 cards staggered smoothly across the 0..1 curve progress
+    const count = mpCards.length;
+    mpCards.forEach((card, idx) => {
+      const tRaw = p * 1.45 - idx * 0.22;
+      if (tRaw < -0.15 || tRaw > 1.15) {
+        card.style.opacity = '0';
+        card.style.transform = 'translate3d(-9999px, 0, 0)';
+        return;
+      }
+      const t = Math.max(0, Math.min(1, tRaw));
+      const pt = mpCurvePath.getPointAtLength(t * mpTotalLen);
+      const cw = card.offsetWidth || 300;
+      const ch = card.offsetHeight || 225;
+      const x = offX + pt.x * scaleX - cw / 2;
+      const y = offY + pt.y * scaleY - ch / 2;
+
+      // Peak scale & sharpness near center of curve (t = 0.48)
+      const focus = 1 - Math.min(1, Math.abs(t - 0.48) / 0.52);
+      const sc = 0.72 + focus * 0.32;
+      const op = Math.min(1, Math.max(0, (1 - Math.abs(t - 0.5) * 2.05) * 1.35));
+      const blur = Math.max(0, (1 - focus) * 6.5);
+
+      card.style.opacity = op.toFixed(3);
+      card.style.zIndex = String(Math.round(focus * 10) + 1);
+      card.style.filter = blur > 0.2 ? `blur(${blur.toFixed(2)}px)` : 'none';
+      card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+    });
   }
 
   /* --------------------------------------------------------------------------
-     7. UNIFIED SCROLL UPDATES (Dock, Intro Scrub, About Parallax, Roadway)
+     7. UNIFIED SCROLL UPDATES (Dock, Intro Scrub, Motionpath, About Parallax)
   -------------------------------------------------------------------------- */
   const dock = document.getElementById('dock');
   const dockToggle = document.getElementById('dockToggle');
@@ -318,14 +343,14 @@
       }
     }
 
+    updateMotionpath();
+
     if (aboutStage) {
       const rect = aboutStage.getBoundingClientRect();
       const centerNorm = (rect.top + rect.height / 2 - vh / 2) / vh;
       const clamped = Math.max(-1.2, Math.min(1.2, centerNorm));
       aboutStage.style.setProperty('--s', clamped.toFixed(3));
     }
-
-    updateRoadProgress();
 
     scrollBoost = Math.min(14, Math.abs(sy - lastScrollY) * 0.32);
     lastScrollY = sy;
@@ -334,17 +359,10 @@
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      buildRoadwayPath();
-      updateOnScroll();
-    }, 80);
+    resizeTimer = setTimeout(updateOnScroll, 80);
   }, { passive: true });
 
-  window.addEventListener('load', () => {
-    buildRoadwayPath();
-    updateOnScroll();
-  });
-  buildRoadwayPath();
+  window.addEventListener('load', updateOnScroll);
   updateOnScroll();
 
   /* --------------------------------------------------------------------------
@@ -380,61 +398,255 @@
   requestAnimationFrame(animateMarquee);
 
   /* --------------------------------------------------------------------------
-     9. PROJECT FILTERS & FOG-TO-REVEAL INTERACTION
+     9. JOURNEY 3D CAROUSEL & ODOMETERS (Reva Prasetya @work method)
   -------------------------------------------------------------------------- */
-  const filterBtns = Array.from(document.querySelectorAll('.w-filter'));
-  const workCards = Array.from(document.querySelectorAll('.fog-project'));
+  const MILESTONES = [
+    {
+      giant: 'GRADE 12 CS',
+      tag: 'EDUCATION · MILE 01',
+      period: '06/2023 – 05/2024',
+      title: 'Grade: 12 — Computer Science',
+      org: 'St. Little Flower Matriculation Higher Secondary School, Tiruchirappalli',
+      bullets: [
+        'Stream: <strong>Computer Science</strong> — built core programming and logical problem-solving foundations.',
+        'Percentage achieved: <strong>76%</strong> across Higher Secondary examinations.'
+      ],
+      category: 'EDUCATION · FOUNDATION',
+      desc: 'Completed Grade 12 (Computer Science stream) at St. Little Flower Matriculation Higher Secondary School, Tiruchirappalli.',
+      stat1: '76%',
+      cap1: 'Grade 12 Percentage',
+      stat2: '2023',
+      cap2: '06/2023 – 05/2024'
+    },
+    {
+      giant: 'B.SC. COMP SCI',
+      tag: 'EDUCATION · MILE 02',
+      period: '06/2024 – 05/2027',
+      title: 'B. Sc. Computer Science',
+      org: 'St. Joseph’s College (Autonomous), Tiruchirappalli',
+      bullets: [
+        'Current standing: <strong>III B. Sc. Computer Science</strong> with <strong>CGPA: 7.36 / 10</strong>.',
+        'Relevant Coursework: <strong>Python, Java, DBMS, Web Application Development</strong>.'
+      ],
+      category: 'EDUCATION · UNDERGRADUATE',
+      desc: 'Pursuing B. Sc. Computer Science at St. Joseph’s College (Autonomous), Tiruchirappalli with hands-on DBMS and web coursework.',
+      stat1: '7.36',
+      cap1: 'CGPA / 10 Scale',
+      stat2: '2024',
+      cap2: '06/2024 – 05/2027'
+    },
+    {
+      giant: 'ACHIEVEMENTS',
+      tag: 'LEADERSHIP & BUILDS · MILE 03',
+      period: '2024 – 2026',
+      title: 'Full-Stack Builds, Team Leadership & Seminars',
+      org: 'Academic & Self-Driven Projects',
+      bullets: [
+        '<strong>Project Team Member</strong> – Full Stack Development Projects & technical <strong>Seminar Participant</strong>.',
+        'Developed & deployed <strong>Movie-Mate & ResumeForge</strong> using React, Python, MySQL, PostgreSQL, Git & Render.'
+      ],
+      category: 'ACHIEVEMENTS & LEADERSHIP',
+      desc: 'Completed programming certifications, collaborated on full-stack teams, attended tech seminars, and deployed Movie-Mate & ResumeForge.',
+      stat1: '02',
+      cap1: 'Full-Stack Apps Deployed',
+      stat2: '2025',
+      cap2: 'Team & Seminar Milestones'
+    },
+    {
+      giant: 'ORVIONAR TECH',
+      tag: 'EXPERIENCE & CERT · MILE 04',
+      period: '06/2026 – 08/2026',
+      title: 'Full-Stack Development Intern',
+      org: 'Orvionar Tech · Full Stack Development Certification (2026)',
+      bullets: [
+        'Developed <strong>Movie-Mate</strong> using HTML, CSS, JavaScript, React JS, Python, MySQL & REST APIs.',
+        'Managed source code with <strong>Git & GitHub</strong>, deployed on <strong>Render & Vercel</strong> with debugging & testing.'
+      ],
+      category: 'PROFESSIONAL EXPERIENCE',
+      desc: 'Completed Full-Stack Development Internship and Certification at Orvionar Tech, shipping Movie-Mate end-to-end.',
+      stat1: '2026',
+      cap1: 'Orvionar Tech Internship',
+      stat2: '06-08',
+      cap2: 'Full Stack Certification'
+    },
+    {
+      giant: '2027 & BEYOND',
+      tag: 'HORIZON · CONTINUING',
+      period: '05/2027 → ONWARD',
+      title: 'B. Sc. Graduation & Full-Stack Roles',
+      org: 'Target Role: Full-Stack Developer · Trichy & Chennai',
+      bullets: [
+        'Completing B. Sc. Computer Science in <strong>05/2027</strong> as the engineering journey continues forward.',
+        'Available for <strong>Live / Remote / Hybrid</strong> roles across <strong>Trichy & Chennai</strong> (English, Tamil).'
+      ],
+      category: 'CONTINUING HORIZON · 2027 →',
+      desc: 'Continuing the journey toward 2027 graduation — ready to contribute to full-stack web teams in Live, Remote, or Hybrid setups.',
+      stat1: '2027',
+      cap1: 'Journey Continues',
+      stat2: '05',
+      cap2: 'B. Sc. CS Completion Month'
+    }
+  ];
 
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-filter');
-      filterBtns.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', String(active));
+  const jrnCarousel = document.getElementById('jrnCarousel');
+  const jrnPanels = Array.from(document.querySelectorAll('#jrnPanels .jrn-panel'));
+  const jrnCursor = document.getElementById('jrnCursor');
+  const jrnGiantTitle = document.getElementById('jrnGiantTitle');
+  const jrnCounterOdo = document.getElementById('jrnCounterOdo');
+  const jrnInfoStack = document.getElementById('jrnInfoStack');
+  const jrnCategory = document.getElementById('jrnCategory');
+  const jrnDesc = document.getElementById('jrnDesc');
+  const jrnStat1 = document.getElementById('jrnStat1');
+  const jrnCap1 = document.getElementById('jrnCap1');
+  const jrnStat2 = document.getElementById('jrnStat2');
+  const jrnCap2 = document.getElementById('jrnCap2');
+  const jrnNextBtn = document.getElementById('jrnNextBtn');
+  const jrnPrevBtn = document.getElementById('jrnPrevBtn');
+
+  let activeIdx = 0;
+
+  function renderOdometer(el, valStr) {
+    if (!el) return;
+    const str = String(valStr);
+    el.innerHTML = Array.from(str)
+      .map((ch) => {
+        if (ch >= '0' && ch <= '9') {
+          const digit = Number(ch);
+          return `<span class="odo-mask"><span class="odo-roller" style="transform:translateY(-${digit * 10}%)">${'0123456789'
+            .split('')
+            .map((d) => `<span>${d}</span>`)
+            .join('')}</span></span>`;
+        }
+        return `<span>${ch}</span>`;
+      })
+      .join('');
+  }
+
+  function renderTitleMasked(text) {
+    if (!jrnGiantTitle) return;
+    jrnGiantTitle.innerHTML = Array.from(text)
+      .map((ch, i) =>
+        ch === ' '
+          ? '<span class="jrn-char-mask">&nbsp;</span>'
+          : `<span class="jrn-char-mask"><span class="jrn-char" style="transform:translateY(100%);transition-delay:${i * 18}ms">${ch}</span></span>`
+      )
+      .join('');
+    requestAnimationFrame(() => {
+      jrnGiantTitle.querySelectorAll('.jrn-char').forEach((c) => {
+        c.style.transform = 'translateY(0%)';
       });
-
-      workCards.forEach((card) => {
-        const tags = (card.getAttribute('data-tags') || '').split(/\s+/);
-        const match = filter === 'all' || tags.includes(filter);
-        card.classList.toggle('is-hidden', !match);
-      });
-      setTimeout(buildRoadwayPath, 50);
     });
-  });
+  }
 
-  workCards.forEach((card) => {
-    let touchTimer = 0;
+  function fillPanel(panelEl, data, slot) {
+    panelEl.setAttribute('data-slot', slot);
+    panelEl.innerHTML = `
+      <div class="jrn-panel-top">
+        <span>${data.tag}</span>
+        <span>${data.period}</span>
+      </div>
+      <div>
+        <h4>${data.title}</h4>
+        <p class="jrn-panel-org">${data.org}</p>
+        <ul class="jrn-panel-list">
+          ${data.bullets.map((b) => `<li>${b}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
 
-    const setRevealed = (revealed) => {
-      card.classList.toggle('is-revealed', revealed);
-      if (card._fogStage) card._fogStage.setRevealed(revealed);
-    };
+  function setMilestone(nextIdx, animateSwap) {
+    const len = MILESTONES.length;
+    activeIdx = ((nextIdx % len) + len) % len;
+    const prevIdx = (activeIdx - 1 + len) % len;
+    const nextSlideIdx = (activeIdx + 1) % len;
 
-    card.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'touch') return;
-      clearTimeout(touchTimer);
-      setRevealed(true);
+    if (jrnPanels.length === 3) {
+      fillPanel(jrnPanels[0], MILESTONES[prevIdx], 'prev');
+      fillPanel(jrnPanels[1], MILESTONES[activeIdx], 'active');
+      fillPanel(jrnPanels[2], MILESTONES[nextSlideIdx], 'next');
+    }
+
+    const m = MILESTONES[activeIdx];
+    renderTitleMasked(m.giant);
+    renderOdometer(jrnCounterOdo, activeIdx + 1);
+    renderOdometer(jrnStat1, m.stat1);
+    renderOdometer(jrnStat2, m.stat2);
+
+    if (jrnCap1) jrnCap1.textContent = m.cap1;
+    if (jrnCap2) jrnCap2.textContent = m.cap2;
+
+    if (animateSwap && jrnInfoStack) {
+      jrnInfoStack.classList.add('is-swapping');
+      setTimeout(() => {
+        if (jrnCategory) jrnCategory.textContent = m.category;
+        if (jrnDesc) jrnDesc.textContent = m.desc;
+        jrnInfoStack.classList.remove('is-swapping');
+      }, 150);
+    } else {
+      if (jrnCategory) jrnCategory.textContent = m.category;
+      if (jrnDesc) jrnDesc.textContent = m.desc;
+    }
+  }
+
+  if (jrnCarousel) {
+    setMilestone(0, false);
+
+    jrnCarousel.addEventListener('click', (e) => {
+      const panel = e.target.closest('.jrn-panel');
+      if (!panel) return;
+      const slot = panel.getAttribute('data-slot');
+      if (slot === 'prev') setMilestone(activeIdx - 1, true);
+      else setMilestone(activeIdx + 1, true);
     });
 
-    card.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'touch') return;
-      setRevealed(false);
+    // Custom circular arrow cursor over prev/next cards
+    jrnCarousel.addEventListener('pointermove', (e) => {
+      if (!jrnCursor || e.pointerType === 'touch') return;
+      const panel = e.target.closest('.jrn-panel');
+      const slot = panel ? panel.getAttribute('data-slot') : '';
+      if (slot === 'prev' || slot === 'next') {
+        const rect = jrnCarousel.getBoundingClientRect();
+        jrnCursor.style.left = `${e.clientX - rect.left}px`;
+        jrnCursor.style.top = `${e.clientY - rect.top}px`;
+        jrnCursor.classList.add('is-visible');
+        jrnCursor.classList.toggle('is-left', slot === 'prev');
+      } else {
+        jrnCursor.classList.remove('is-visible');
+      }
+    }, { passive: true });
+
+    jrnCarousel.addEventListener('pointerleave', () => {
+      if (jrnCursor) jrnCursor.classList.remove('is-visible');
     });
 
-    card.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'touch') return;
-      clearTimeout(touchTimer);
-      const next = !card.classList.contains('is-revealed');
-      setRevealed(next);
-      if (next) {
-        touchTimer = setTimeout(() => setRevealed(false), 3200);
+    // Drag & swipe navigation
+    let dragStartX = null;
+    jrnCarousel.addEventListener('pointerdown', (e) => {
+      dragStartX = e.clientX;
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (dragStartX === null) return;
+      const dx = e.clientX - dragStartX;
+      dragStartX = null;
+      if (Math.abs(dx) > 48) {
+        setMilestone(dx < 0 ? activeIdx + 1 : activeIdx - 1, true);
       }
     });
 
-    card.addEventListener('focus', () => setRevealed(true));
-    card.addEventListener('blur', () => setRevealed(false));
-  });
+    jrnCarousel.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setMilestone(activeIdx + 1, true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setMilestone(activeIdx - 1, true);
+      }
+    });
+  }
+
+  if (jrnNextBtn) jrnNextBtn.addEventListener('click', () => setMilestone(activeIdx + 1, true));
+  if (jrnPrevBtn) jrnPrevBtn.addEventListener('click', () => setMilestone(activeIdx - 1, true));
 
   /* --------------------------------------------------------------------------
      10. FOOTER LETTER ROLL WAVE

@@ -102,75 +102,74 @@
     </section>
 
     <!-- =========================================================
-         03. SELECTED WORK — FOG-REVEAL TRANSPARENT CUTOUT SHOWCASE
+         03. SELECTED WORK — MOTIONPATH & GRADIENT WAVE (May Prosperi style)
     ========================================================== -->
-    <section id="work" class="work">
-      <div class="wrap">
-        <div class="w-list-head">
-          <span class="label">SELECTED PROJECTS</span>
-          <h2>SELECTED WORK</h2>
-          <p class="w-intro">
-            Touch or hover across each fog stage to clear the mist and reveal the project architecture — step away and the fog returns.
-          </p>
+    <section id="work" class="work-mp" aria-label="Selected Work">
+      <div class="mp-sticky-head">
+        <span class="label">SELECTED WORK</span>
+      </div>
 
-          <div class="w-filters" role="tablist" aria-label="Filter projects">
-            <button class="w-filter is-active" data-filter="all" type="button" role="tab" aria-selected="true">
-              ALL <b>2</b>
-            </button>
-            <button class="w-filter" data-filter="react" type="button" role="tab" aria-selected="false">
-              REACT &amp; MYSQL <b>1</b>
-            </button>
-            <button class="w-filter" data-filter="flask" type="button" role="tab" aria-selected="false">
-              FLASK &amp; POSTGRESQL <b>1</b>
-            </button>
-            <button class="w-filter" data-filter="cloud" type="button" role="tab" aria-selected="false">
-              RENDER &amp; VERCEL <b>2</b>
-            </button>
-          </div>
+      <div class="mp-title-wrap">
+        <h2 class="mp-title" id="mpWaveTitle" data-wave-text aria-label="Crafted with full-stack code, data, and precision.">
+          Crafted with full-stack code, data, and precision.
+        </h2>
+      </div>
+
+      <div class="mp-visual" aria-hidden="false">
+        <svg class="mp-svg" id="mpSvg" viewBox="0 0 1366 603" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <path
+            id="mpCurvePath"
+            class="mp-curve-guide"
+            d="M1115.94 0C1297.33 38.9693 1626.89 444.65 993.816 562.057C407.372 670.816 89.0772 533.413 0 436.157"
+          />
+        </svg>
+
+        <div class="mp-cards" id="mpCards">
+          <article class="mp-card" data-mp-index="0">
+            <div class="mp-card-top">
+              <span class="mp-card-num">01 / MOVIE-MATE</span>
+              <span class="mp-card-stack">REACT · PYTHON · MYSQL</span>
+            </div>
+            <h3>Movie-Mate Platform</h3>
+            <p>Full-stack movie rating &amp; review web application built during internship training at Orvionar Tech.</p>
+            <span class="mp-card-foot">ORVIONAR TECH · 06/2026 – 08/2026</span>
+          </article>
+
+          <article class="mp-card" data-mp-index="1">
+            <div class="mp-card-top">
+              <span class="mp-card-num">01B / ARCHITECTURE</span>
+              <span class="mp-card-stack">REST API · RENDER &amp; VERCEL</span>
+            </div>
+            <h3>Discovery &amp; Moderation</h3>
+            <p>Calculates average movie ratings, powers search &amp; filtering, and delivers preference-based film recommendations.</p>
+            <span class="mp-card-foot">COMMUNITY REVIEWS · CLOUD DEPLOYED</span>
+          </article>
+
+          <article class="mp-card" data-mp-index="2">
+            <div class="mp-card-top">
+              <span class="mp-card-num">02 / RESUMEFORGE</span>
+              <span class="mp-card-stack">FLASK · POSTGRESQL · REPORTLAB</span>
+            </div>
+            <h3>ResumeForge Builder</h3>
+            <p>Multi-version resume studio with live preview, clean ReportLab PDF export, and relational Neon PostgreSQL storage.</p>
+            <span class="mp-card-foot">SECURE PASSWORD HASHING · RENDER</span>
+          </article>
+
+          <article class="mp-card" data-mp-index="3">
+            <div class="mp-card-top">
+              <span class="mp-card-num">02B / ATS ENGINE</span>
+              <span class="mp-card-stack">TF-IDF · JAVASCRIPT</span>
+            </div>
+            <h3>ATS Match &amp; Skill Gap</h3>
+            <p>Compares tailored resumes against job descriptions to surface match scores, matched &amp; missing skills, and tips.</p>
+            <span class="mp-card-foot">TRANSPARENT SCORING · ROLE TAILORING</span>
+          </article>
         </div>
 
-        <div class="w-stack" id="workList">
-          <!-- PROJECT 01: MOVIE-MATE (LEFT) -->
-          <article class="fog-project" data-tags="all react cloud" tabindex="0" aria-label="Movie-Mate project — touch or hover to clear fog">
-            <canvas class="fog-canvas" aria-hidden="true"></canvas>
-
-            <!-- Staggered short descriptions at different positions (hidden in fog stage) -->
-            <span class="fog-node fog-pos-tr fog-tag">ORVIONAR TECH · REACT · PYTHON · MYSQL</span>
-
-            <span class="fog-node fog-pos-ul fog-meta">REST API · ADMIN MODERATION · RENDER &amp; VERCEL</span>
-
-            <p class="fog-node fog-pos-bl fog-summary">
-              Community movie rating &amp; review app with live average scores, filters, and recommendations.
-            </p>
-
-            <!-- Always-visible project title centerpiece -->
-            <div class="fog-title-layer">
-              <span class="fog-index">01</span>
-              <h3 class="fog-title">MOVIE-MATE</h3>
-              <span class="fog-cue">TOUCH TO CLEAR FOG</span>
-            </div>
-          </article>
-
-          <!-- PROJECT 02: RESUMEFORGE (RIGHT) -->
-          <article class="fog-project" data-tags="all flask cloud" tabindex="0" aria-label="ResumeForge project — touch or hover to clear fog">
-            <canvas class="fog-canvas" aria-hidden="true"></canvas>
-
-            <!-- Different asymmetric positions for Project 02 -->
-            <span class="fog-node fog-pos-tl fog-tag">FLASK · POSTGRESQL · REPORTLAB · TF-IDF</span>
-
-            <span class="fog-node fog-pos-ur fog-meta">SECURE HASHING · ROLE TAILORING · RENDER</span>
-
-            <p class="fog-node fog-pos-br fog-summary">
-              Multi-version ATS resume builder with live preview, PDF export, and TF-IDF match scoring.
-            </p>
-
-            <!-- Always-visible project title centerpiece -->
-            <div class="fog-title-layer">
-              <span class="fog-index">02</span>
-              <h3 class="fog-title">RESUMEFORGE</h3>
-              <span class="fog-cue">TOUCH TO CLEAR FOG</span>
-            </div>
-          </article>
+        <div class="mp-action" id="mpAction" data-shown="false">
+          <a href="#credentials" class="mp-btn" id="mpBtn" aria-label="Explore my journey">
+            <span class="mp-btn-text" data-split-text="Explore my journey">Explore my journey</span>
+          </a>
         </div>
       </div>
     </section>
@@ -279,136 +278,83 @@
     </section>
 
     <!-- =========================================================
-         06. CREDENTIALS — CRISS-CROSS MONOCHROME ROADWAY (2023 – 2027+)
+         06. JOURNEY & CREDENTIALS (Reva Prasetya @work 3D carousel method)
     ========================================================== -->
-    <section id="credentials" class="credentials">
-      <div class="wrap">
-        <span class="label">JOURNEY &amp; CREDENTIALS</span>
-        <h2 class="cred-heading">THE ROAD<br />2023 — 2027 →</h2>
-        <p class="road-intro">
-          Education, achievements, leadership, and full-stack experience traced along a transparent black-and-white criss-cross roadway — continuing into 2027 and beyond.
-        </p>
+    <section id="credentials" class="journey-works" aria-labelledby="journey-heading">
+      <div class="jrn-shell">
+        <!-- Row 1: Header + Odometer Counter -->
+        <header class="jrn-head">
+          <div class="jrn-head-left">
+            <h2 id="journey-heading" class="jrn-heading">Journey</h2>
+            <a class="jrn-all" href="Santhosh_Kumar_Resume.pdf" target="_blank" rel="noopener noreferrer">
+              View full resume <span class="jrn-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+          <p class="jrn-count" aria-live="polite">
+            <span class="odo" id="jrnCounterOdo">1</span>
+            <span class="jrn-count-sep"> — 5</span>
+          </p>
+        </header>
 
-        <!-- CRISS-CROSS ROADWAY TIMELINE -->
-        <div class="roadway-stage" id="roadwayStage">
-          <svg class="roadway-svg" id="roadwaySvg" aria-hidden="true" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="roadFadeGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="white" stop-opacity="1" />
-                <stop offset="72%" stop-color="white" stop-opacity="0.55" />
-                <stop offset="100%" stop-color="white" stop-opacity="0" />
-              </linearGradient>
-              <mask id="roadFadeMask">
-                <rect id="roadFadeRect" x="0" y="0" width="100%" height="100%" fill="url(#roadFadeGrad)" />
-              </mask>
-            </defs>
-            <path id="roadAsphalt" class="road-asphalt" d="" />
-            <path id="roadEdges" class="road-edges" d="" />
-            <path id="roadDashes" class="road-dashes" d="" />
-            <path id="roadProgress" class="road-progress" d="" />
-            <path id="roadFuture" class="road-future" d="" mask="url(#roadFadeMask)" />
-          </svg>
+        <!-- Row 2: Giant Title tucked behind the active 3D card -->
+        <div class="jrn-title" aria-hidden="true">
+          <h3 class="jrn-title-text" id="jrnGiantTitle">GRADE 12 CS</h3>
+        </div>
 
-          <div class="road-stops" id="roadStops">
-            <!-- 2023 - 2024: EDUCATION (LEFT) -->
-            <article class="road-stop is-left" data-year="2023">
-              <div class="road-node" aria-hidden="true"><span>2023</span></div>
-              <div class="road-banner">
-                <div class="banner-top">
-                  <span class="banner-year">2023 – 2024</span>
-                  <span class="banner-tag">EDUCATION · MILE 01</span>
-                </div>
-                <h3>Grade: 12 — Computer Science</h3>
-                <p class="banner-sub">St. Little Flower Matriculation Higher Secondary School, Tiruchirappalli</p>
-                <div class="banner-meta">
-                  <span>06/2023 – 05/2024</span>
-                  <span>Percentage: 76%</span>
-                  <span>Stream: Computer Science</span>
-                </div>
-              </div>
-            </article>
+        <!-- Row 3: 3-Panel Curved 3D Stage -->
+        <div
+          class="jrn-stage"
+          id="jrnCarousel"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Education, achievements, and experience milestones"
+          tabindex="0"
+        >
+          <div class="jrn-cursor" id="jrnCursor" aria-hidden="true">
+            <div class="jrn-cursor-mask">
+              <span class="jrn-cursor-arrows">→ →</span>
+            </div>
+          </div>
 
-            <!-- 2024 - 2027: EDUCATION (RIGHT) -->
-            <article class="road-stop is-right" data-year="2024">
-              <div class="road-node" aria-hidden="true"><span>2024</span></div>
-              <div class="road-banner">
-                <div class="banner-top">
-                  <span class="banner-year">2024 – 2027</span>
-                  <span class="banner-tag">EDUCATION · MILE 02</span>
-                </div>
-                <h3>B. Sc. Computer Science</h3>
-                <p class="banner-sub">St. Joseph’s College (Autonomous), Tiruchirappalli</p>
-                <div class="banner-meta">
-                  <span>06/2024 – 05/2027</span>
-                  <span>CGPA: 7.36 / 10</span>
-                </div>
-                <p class="banner-note">
-                  <strong>Relevant Coursework:</strong> Python, Java, DBMS, Web Application Development
-                </p>
-              </div>
-            </article>
-
-            <!-- 2024 - 2026: ACHIEVEMENTS & LEADERSHIP (LEFT) -->
-            <article class="road-stop is-left" data-year="2025">
-              <div class="road-node" aria-hidden="true"><span>2025</span></div>
-              <div class="road-banner">
-                <div class="banner-top">
-                  <span class="banner-year">2024 – 2026</span>
-                  <span class="banner-tag">ACHIEVEMENTS &amp; LEADERSHIP · MILE 03</span>
-                </div>
-                <h3>Full-Stack Builds, Team Leadership &amp; Seminars</h3>
-                <ul class="banner-list">
-                  <li><strong>Project Team Member</strong> – Full Stack Development Projects</li>
-                  <li><strong>Seminar Participant</strong> – Attended technical workshops and seminars related to programming, web development, or emerging technologies.</li>
-                  <li>Completed relevant online courses/certifications in programming and web development.</li>
-                  <li>Successfully developed and deployed <strong>Movie-Mate &amp; ResumeForge</strong> as a full-stack project.</li>
-                  <li>Gained practical experience in React, Python, MySQL, PostgreSQL, Git, GitHub, and Render through project development.</li>
-                </ul>
-              </div>
-            </article>
-
-            <!-- 06/2026 - 08/2026: EXPERIENCE & CERTIFICATION (RIGHT) -->
-            <article class="road-stop is-right" data-year="2026">
-              <div class="road-node" aria-hidden="true"><span>2026</span></div>
-              <div class="road-banner">
-                <div class="banner-top">
-                  <span class="banner-year">06/2026 – 08/2026</span>
-                  <span class="banner-tag">EXPERIENCE &amp; CERTIFICATION · MILE 04</span>
-                </div>
-                <h3>Orvionar Tech — Full-Stack Development Intern</h3>
-                <p class="banner-sub">Full Stack Development Certification (Internship) — Orvionar Tech | 2026</p>
-                <ul class="banner-list">
-                  <li>Gained hands-on experience in <strong>Full Stack Development</strong> using HTML, CSS, JavaScript, React, Python and MySQL.</li>
-                  <li>Developed <strong>Movie-Mate</strong>, a full-stack web application for Movie rating &amp; review writing web application.</li>
-                  <li>Worked on Frontend development, Backend integration, database management, ReactJS and REST API implementation.</li>
-                  <li>Used <strong>Git &amp; GitHub</strong> for version control, source-code management, and project repositories.</li>
-                  <li>Deployed the project using <strong>Render &amp; Vercel</strong>, gaining practical experience in cloud-based application deployment.</li>
-                  <li>Applied debugging, testing, and problem-solving techniques throughout the development process.</li>
-                </ul>
-              </div>
-            </article>
-
-            <!-- 2027+: CONTINUING JOURNEY (CENTER HORIZON) -->
-            <article class="road-stop is-horizon" data-year="2027">
-              <div class="road-node is-beacon" aria-hidden="true"><span>2027→</span></div>
-              <div class="road-banner banner-horizon">
-                <div class="banner-top">
-                  <span class="banner-year">2027 &amp; BEYOND</span>
-                  <span class="banner-tag">
-                    <i class="pulse-dot" aria-hidden="true"></i>
-                    JOURNEY CONTINUES
-                  </span>
-                </div>
-                <h3>B. Sc. Graduation (05/2027) → Full-Stack Developer</h3>
-                <p class="banner-sub">
-                  Continuing forward from St. Joseph’s College (Autonomous), Tiruchirappalli — ready for Full-Stack Developer roles across <strong>Live / Remote / Hybrid</strong> environments in <strong>Trichy &amp; Chennai</strong>.
-                </p>
-              </div>
-            </article>
+          <div class="jrn-panels" id="jrnPanels">
+            <article class="jrn-panel" data-slot="prev" data-index="4"></article>
+            <article class="jrn-panel" data-slot="active" data-index="0"></article>
+            <article class="jrn-panel" data-slot="next" data-index="1"></article>
           </div>
         </div>
 
-        <!-- CORE COMPETENCIES INDEX -->
+        <!-- Row 4: Bottom Two-Column Info & Giant Odometer Stats -->
+        <div class="jrn-info">
+          <div class="jrn-stack" id="jrnInfoStack">
+            <p class="jrn-category" id="jrnCategory">EDUCATION · FOUNDATION</p>
+            <p class="jrn-desc" id="jrnDesc">
+              Completed Grade 12 (Computer Science stream) at St. Little Flower Matriculation Higher Secondary School, Tiruchirappalli (06/2023 – 05/2024).
+            </p>
+            <div class="jrn-actions">
+              <button class="ui-btn" id="jrnNextBtn" type="button">
+                <span>NEXT MILESTONE →</span>
+              </button>
+              <button class="ui-btn ui-btn-ghost" id="jrnPrevBtn" type="button" aria-label="Previous milestone">
+                <span>← PREV</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="jrn-stats">
+          <div class="jrn-stat-col">
+            <span class="jrn-stat-val odo" id="jrnStat1">76%</span>
+            <p class="jrn-stat-cap" id="jrnCap1">Grade 12 · Computer Science</p>
+          </div>
+          <div class="jrn-stat-col">
+            <span class="jrn-stat-val odo" id="jrnStat2">2023</span>
+            <p class="jrn-stat-cap" id="jrnCap2">Tiruchirappalli, TN</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CORE COMPETENCIES INDEX -->
+      <div class="wrap jrn-competencies">
         <div class="cred-block">
           <div class="cred-block-head">
             <span class="cred-index">CORE COMPETENCIES</span>

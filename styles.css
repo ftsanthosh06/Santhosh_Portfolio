@@ -706,63 +706,7 @@ html.dark .over {
 .w-stack {
   display: flex;
   flex-direction: column;
-  gap: clamp(80px, 14vh, 150px);
-}
-
-.w-card {
-  width: 100%;
-  max-width: 980px;
-  margin: 0 auto;
-  transition: opacity 0.35s ease, transform 0.35s var(--ease);
-}
-
-.w-card.is-hidden {
-  display: none;
-}
-
-.w-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-
-.w-title-wrap {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.w-num {
-  font-size: var(--t-label);
-  font-weight: 500;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.w-title {
-  margin: 0;
-  font-size: var(--t-caps);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
-.w-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--muted);
+  gap: clamp(56px, 10vh, 96px);
 }
 
 .pulse-dot {
@@ -778,179 +722,171 @@ html.dark .over {
   50% { opacity: 0.35; transform: scale(0.75); }
 }
 
-.w-role {
-  font-size: var(--t-label);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.w-media-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.w-media {
+/* ==========================================================================
+   FOG-REVEAL TRANSPARENT CUTOUT PROJECT STAGE
+   At rest: only the project title shows through drifting transparent fog.
+   On touch/hover: fog vanishes, revealing staggered short descriptions.
+   ========================================================================== */
+.fog-project {
   position: relative;
-  display: block;
   width: 100%;
-  aspect-ratio: 2.26 / 1;
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  text-align: left;
-}
-
-.w-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  transition: transform 0.75s var(--ease);
-}
-
-.w-media:hover img {
-  transform: scale(1.035);
-}
-
-.w-media-badge {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  padding: 6px 12px;
-  border-radius: 100px;
-  background: rgba(17, 17, 17, 0.76);
-  backdrop-filter: blur(8px);
-  color: #E9E9E6;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-/* ResumeForge 3-screen switcher */
-.w-gallery {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.w-thumb {
+  min-height: clamp(380px, 50vh, 470px);
+  padding: clamp(32px, 5vw, 56px);
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: transparent;
-  text-align: left;
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-
-.w-thumb img {
-  width: 100%;
-  aspect-ratio: 2.26 / 1;
-  object-fit: cover;
-  object-position: center;
-  border-radius: 4px;
-  opacity: 0.78;
-  transition: opacity 0.25s ease;
-}
-
-.w-thumb span {
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.w-thumb.is-active,
-.w-thumb:hover {
-  border-color: var(--ink);
-  background: var(--bg-2);
-}
-
-.w-thumb.is-active img,
-.w-thumb:hover img {
-  opacity: 1;
-}
-
-.w-thumb.is-active span {
-  color: var(--ink);
-}
-
-/* Card Info Footer */
-.w-info {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 24px 40px;
-  align-items: start;
-  margin-top: 22px;
-}
-
-.w-desc {
-  margin: 0 0 12px;
-  color: var(--text);
-  line-height: 1.6;
-}
-
-.w-desc b {
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.w-bullets {
-  margin: 0 0 16px;
-  padding-left: 18px;
-  color: var(--text);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 15px;
-}
-
-.w-tech {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.w-tech span {
-  padding: 4px 10px;
-  border-radius: 100px;
-  border: 1px solid var(--line);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.w-link {
-  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.35s ease;
+}
+
+.fog-project.is-hidden {
+  display: none;
+}
+
+.fog-canvas {
+  position: absolute;
+  inset: -6% -4%;
+  width: 108%;
+  height: 112%;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+}
+
+.fog-project.is-revealed .fog-canvas {
+  opacity: 0.08;
+  transform: scale(1.04);
+}
+
+.fog-title-layer {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--ink);
+  pointer-events: none;
+  transition: transform 0.6s var(--ease);
+}
+
+.fog-project.is-revealed .fog-title-layer {
+  transform: scale(0.94);
+}
+
+.fog-index {
   font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fog-title {
+  margin: 0;
+  font-size: clamp(38px, 6.2vw, 94px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.fog-cue {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: opacity 0.4s ease;
+}
+
+.fog-project.is-revealed .fog-cue {
+  opacity: 0;
+}
+
+/* Staggered short descriptions at different asymmetric positions */
+.fog-node {
+  position: absolute;
+  z-index: 2;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(10px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.55s var(--ease), filter 0.55s var(--ease), transform 0.55s var(--ease);
+}
+
+.fog-project.is-revealed .fog-node {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0) scale(1);
+}
+
+.fog-tag,
+.fog-meta {
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+
+.fog-summary {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(14px, 1.3vw, 17px);
+  line-height: 1.5;
   color: var(--ink);
-  white-space: nowrap;
 }
 
-.w-link .arrow {
-  display: inline-block;
-  transition: transform 0.35s var(--ease);
+.fog-pos-tl {
+  top: 7%;
+  left: 2%;
 }
 
-.w-link:hover .arrow {
-  transform: translateX(5px);
+.fog-pos-tr {
+  top: 7%;
+  right: 2%;
+  text-align: right;
+}
+
+.fog-pos-ml {
+  top: 74%;
+  left: 2%;
+  transform: translateY(-50%) scale(0.97);
+}
+
+.fog-project.is-revealed .fog-pos-ml {
+  transform: translateY(-50%) scale(1);
+}
+
+.fog-pos-mr {
+  top: 24%;
+  right: 2%;
+  text-align: right;
+  transform: translateY(-50%) scale(0.97);
+}
+
+.fog-project.is-revealed .fog-pos-mr {
+  transform: translateY(-50%) scale(1);
+}
+
+.fog-pos-bl {
+  bottom: 7%;
+  left: 2%;
+}
+
+.fog-pos-br {
+  bottom: 7%;
+  right: 2%;
+  text-align: right;
 }
 
 /* ==========================================================================
@@ -1623,115 +1559,37 @@ html.dark .road-node.is-beacon {
   padding: 0 16px;
   border: 1px solid currentColor;
   border-radius: 100px;
+  background: transparent;
+  color: inherit;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 .pill-sm:hover {
-  background: currentColor;
+  background: var(--ink);
+  border-color: var(--ink);
   color: var(--bg);
 }
 
 html:not(.dark) .pool .pill-sm:hover {
   background: #FFFFFF;
+  border-color: #FFFFFF;
   color: #111111;
 }
 
-/* ==========================================================================
-   CASE STUDY MODAL
-   ========================================================================== */
-.modal[hidden] {
-  display: none;
-}
-
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.modal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(17, 17, 17, 0.55);
-  backdrop-filter: blur(8px);
-}
-
-.modal-sheet {
-  position: relative;
-  z-index: 1;
-  width: min(860px, 100%);
-  height: 100%;
-  overflow-y: auto;
-  background: var(--bg);
-  color: var(--text);
-  border-left: 1px solid var(--line);
-  padding: clamp(24px, 4vw, 48px);
-}
-
-.modal-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 28px;
-}
-
-.modal-index {
-  font-size: var(--t-label);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-}
-
-.modal-body h2 {
-  margin: 0 0 10px;
-  font-size: clamp(32px, 5vw, 56px);
-  font-weight: 400;
-  line-height: 0.96;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
+html.dark .pool .pill-sm {
   color: var(--ink);
+  border-color: rgba(233, 233, 230, 0.55);
+  background: rgba(233, 233, 230, 0.08);
 }
 
-.modal-meta {
-  font-size: var(--t-label);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 24px;
-}
-
-.modal-screens {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin: 24px 0;
-}
-
-.modal-fig {
-  margin: 0;
-}
-
-.modal-fig img {
-  width: 100%;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-}
-
-.modal-fig figcaption {
-  margin-top: 8px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+html.dark .pool .pill-sm:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
 }
 
 /* ==========================================================================
@@ -1777,8 +1635,37 @@ html:not(.dark) .pool .pill-sm:hover {
     width: 60px;
     height: 60px;
   }
-  .w-info {
-    grid-template-columns: 1fr;
+  .fog-project {
+    min-height: auto;
+    padding: 36px 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .fog-title-layer {
+    order: -1;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .fog-node,
+  .fog-pos-tl,
+  .fog-pos-tr,
+  .fog-pos-ml,
+  .fog-pos-mr,
+  .fog-pos-bl,
+  .fog-pos-br,
+  .fog-project.is-revealed .fog-pos-ml,
+  .fog-project.is-revealed .fog-pos-mr {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    text-align: left;
+    transform: translateY(8px) scale(0.98);
+  }
+  .fog-project.is-revealed .fog-node {
+    transform: translateY(0) scale(1);
   }
   .ab-stage {
     min-height: 0;
@@ -1816,9 +1703,6 @@ html:not(.dark) .pool .pill-sm:hover {
   .scroll-cue {
     text-align: left;
     justify-self: start;
-  }
-  .w-gallery {
-    grid-template-columns: 1fr;
   }
   .reach-row {
     grid-template-columns: 74px 1fr auto;

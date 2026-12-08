@@ -58,7 +58,6 @@
   /* --------------------------------------------------------------------------
      3. SMOOTH INERTIA SCROLLING (Lenis-style lightweight RAF damper)
   -------------------------------------------------------------------------- */
-  const modal = document.getElementById('caseModal');
   let targetY = window.scrollY;
   let currentY = window.scrollY;
   let isAnimatingScroll = false;
@@ -105,8 +104,7 @@
   window.addEventListener(
     'wheel',
     (e) => {
-      if (!motionEnabled || (modal && !modal.hidden) || e.ctrlKey) return;
-      if (e.target.closest('.modal-sheet')) return;
+      if (!motionEnabled || e.ctrlKey) return;
       e.preventDefault();
       if (!isAnimatingScroll) {
         currentY = window.scrollY;
@@ -382,10 +380,10 @@
   requestAnimationFrame(animateMarquee);
 
   /* --------------------------------------------------------------------------
-     9. PROJECT FILTERS & RESUMEFORGE 3-SCREEN SWITCHER
+     9. PROJECT FILTERS & FOG-TO-REVEAL INTERACTION
   -------------------------------------------------------------------------- */
   const filterBtns = Array.from(document.querySelectorAll('.w-filter'));
-  const workCards = Array.from(document.querySelectorAll('.w-card'));
+  const workCards = Array.from(document.querySelectorAll('.fog-project'));
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -405,22 +403,37 @@
     });
   });
 
-  const rfMainImg = document.getElementById('rfMainImg');
-  const rfMainBadge = document.getElementById('rfMainBadge');
-  const rfThumbs = Array.from(document.querySelectorAll('.w-thumb'));
+  workCards.forEach((card) => {
+    let touchTimer = 0;
 
-  rfThumbs.forEach((thumb) => {
-    thumb.addEventListener('click', () => {
-      rfThumbs.forEach((t) => t.classList.remove('is-active'));
-      thumb.classList.add('is-active');
-      if (rfMainImg) {
-        rfMainImg.src = thumb.getAttribute('data-src');
-        rfMainImg.alt = thumb.getAttribute('data-alt') || '';
-      }
-      if (rfMainBadge) {
-        rfMainBadge.textContent = thumb.getAttribute('data-caption') || '';
+    const setRevealed = (revealed) => {
+      card.classList.toggle('is-revealed', revealed);
+      if (card._fogStage) card._fogStage.setRevealed(revealed);
+    };
+
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch') return;
+      clearTimeout(touchTimer);
+      setRevealed(true);
+    });
+
+    card.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch') return;
+      setRevealed(false);
+    });
+
+    card.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      clearTimeout(touchTimer);
+      const next = !card.classList.contains('is-revealed');
+      setRevealed(next);
+      if (next) {
+        touchTimer = setTimeout(() => setRevealed(false), 3200);
       }
     });
+
+    card.addEventListener('focus', () => setRevealed(true));
+    card.addEventListener('blur', () => setRevealed(false));
   });
 
   /* --------------------------------------------------------------------------
@@ -466,115 +479,7 @@
   });
 
   /* --------------------------------------------------------------------------
-     12. PROJECT CASE STUDY MODAL
-  -------------------------------------------------------------------------- */
-  const CASES = {
-    moviemate: {
-      index: '01 / SELECTED PROJECT',
-      title: 'Movie-Mate',
-      meta: 'Full-Stack Web Application · Orvionar Tech Internship (06/2026 – 08/2026)',
-      objective:
-        'To develop a user-friendly platform where users can explore movies, submit ratings and reviews, and discover movies based on community feedback.',
-      application: [
-        'Enables users to write reviews, and provide ratings based on their viewing experience.',
-        'Calculates average movie ratings and supports search and filtering for easier movie discovery.',
-        'Provides recommendations based on ratings and user preferences to help users discover relevant movies.'
-      ],
-      stack: ['HTML', 'CSS', 'JavaScript', 'React JS', 'Python', 'MySQL', 'REST API', 'Git & GitHub', 'Render & Vercel'],
-      screens: [
-        {
-          src: 'moviemate-admin.jpg',
-          caption: 'Admin Dashboard — User Management, Role Promotion (USER / ADMIN) & App Statistics (Total Users, Movies, Reviews)'
-        }
-      ]
-    },
-    resumeforge: {
-      index: '02 / SELECTED PROJECT',
-      title: 'ResumeForge',
-      meta: 'Full-Stack Web Application · Flask, PostgreSQL (Neon), ReportLab & TF-IDF',
-      objective:
-        'ResumeForge is a full-stack web application that helps students and freshers build professional resumes and tailor them to specific job descriptions. It generates a clean PDF and gives a transparent match score showing which skills align with a role and which are missing.',
-      application: [
-        'Creates and saves multiple resume versions, so users can tailor each one for a different role.',
-        'Provides a live preview and downloadable PDF of the resume.',
-        'Compares a resume with a pasted job description, showing a match score, matched and missing skills, and improvement suggestions.',
-        'Stores user accounts and resume data in a relational database, with secure password hashing.'
-      ],
-      stack: ['Flask', 'PostgreSQL (Neon)', 'JavaScript', 'ReportLab', 'TF-IDF', 'Render', 'Git & GitHub'],
-      screens: [
-        {
-          src: 'resumeforge-hero.jpg',
-          caption: '01 / Landing & Live Resume Builder — Real-time ATS-ready preview with instant formatting'
-        },
-        {
-          src: 'resumeforge-ats.jpg',
-          caption: '02 / ATS Screening & Optimizer — Transparent TF-IDF match score, skill coverage, matched & missing skills, and actionable suggestions'
-        },
-        {
-          src: 'resumeforge-cv.jpg',
-          caption: '03 / Curriculum Vitae (CV) Templates — Academic CV, Executive CV, and Research & Technical CV layouts'
-        }
-      ]
-    }
-  };
-
-  const modalBody = document.getElementById('modalBody');
-  const modalIndex = document.getElementById('modalIndex');
-  const modalClose = document.getElementById('modalClose');
-  const modalBackdrop = document.getElementById('modalBackdrop');
-
-  function openCase(key) {
-    const data = CASES[key];
-    if (!data || !modal || !modalBody) return;
-
-    modalIndex.textContent = data.index;
-    modalBody.innerHTML = `
-      <h2 id="modalTitle">${data.title}</h2>
-      <p class="modal-meta">${data.meta}</p>
-      <p class="w-desc"><b>Objective:</b> ${data.objective}</p>
-      <p class="w-desc"><b>Application:</b></p>
-      <ul class="w-bullets">
-        ${data.application.map((item) => `<li>${item}</li>`).join('')}
-      </ul>
-      <div class="w-tech" style="margin-bottom: 24px;">
-        ${data.stack.map((t) => `<span>${t}</span>`).join('')}
-      </div>
-      <div class="modal-screens">
-        ${data.screens
-          .map(
-            (s) => `
-          <figure class="modal-fig">
-            <img src="${s.src}" alt="${s.caption}" />
-            <figcaption>${s.caption}</figcaption>
-          </figure>`
-          )
-          .join('')}
-      </div>
-    `;
-
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    modalClose.focus();
-  }
-
-  function closeCase() {
-    if (!modal) return;
-    modal.hidden = true;
-    document.body.style.overflow = '';
-  }
-
-  document.querySelectorAll('.js-open-case').forEach((btn) => {
-    btn.addEventListener('click', () => openCase(btn.getAttribute('data-case')));
-  });
-
-  if (modalClose) modalClose.addEventListener('click', closeCase);
-  if (modalBackdrop) modalBackdrop.addEventListener('click', closeCase);
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal && !modal.hidden) closeCase();
-  });
-
-  /* --------------------------------------------------------------------------
-     13. BOOT FLUID SIMULATIONS
+     12. BOOT FLUID SIMULATIONS
   -------------------------------------------------------------------------- */
   if (window.PortfolioFluid) {
     window.PortfolioFluid.init();

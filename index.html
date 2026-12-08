@@ -102,7 +102,7 @@
     </section>
 
     <!-- =========================================================
-         03. SELECTED WORK — PROJECTS + UPLOADED SCREENS
+         03. SELECTED WORK — FOG-REVEAL TRANSPARENT CUTOUT SHOWCASE
     ========================================================== -->
     <section id="work" class="work">
       <div class="wrap">
@@ -110,7 +110,7 @@
           <span class="label">SELECTED PROJECTS</span>
           <h2>SELECTED WORK</h2>
           <p class="w-intro">
-            Full-stack web applications engineered through internship training at Orvionar Tech and independent builds — uniting React JS, Python, Flask, MySQL, PostgreSQL (Neon), and cloud deployments on Render &amp; Vercel.
+            Touch or hover across each fog stage to clear the mist and reveal the project architecture — step away and the fog returns.
           </p>
 
           <div class="w-filters" role="tablist" aria-label="Filter projects">
@@ -131,104 +131,44 @@
 
         <div class="w-stack" id="workList">
           <!-- PROJECT 01: MOVIE-MATE -->
-          <article class="w-card" data-tags="all react cloud">
-            <header class="w-head">
-              <div class="w-title-wrap">
-                <span class="w-num">01</span>
-                <h3 class="w-title" data-roll>MOVIE-MATE</h3>
-                <span class="w-status">
-                  <i class="pulse-dot" aria-hidden="true"></i>
-                  ORVIONAR TECH INTERNSHIP
-                </span>
-              </div>
-              <span class="w-role">FULL-STACK DEVELOPER</span>
-            </header>
+          <article class="fog-project" data-tags="all react cloud" tabindex="0" aria-label="Movie-Mate project — touch or hover to clear fog">
+            <canvas class="fog-canvas" aria-hidden="true"></canvas>
 
-            <div class="w-media-wrap">
-              <button class="w-media js-open-case" data-case="moviemate" type="button" aria-label="Open Movie-Mate case study">
-                <img src="moviemate-admin.jpg" alt="Movie-Mate Admin Dashboard showing user management, total users, total movies, and total reviews metrics" loading="lazy" />
-                <span class="w-media-badge">ADMIN DASHBOARD SCREENSHOT</span>
-              </button>
-            </div>
+            <!-- Staggered short descriptions at different positions (hidden in fog stage) -->
+            <span class="fog-node fog-pos-tr fog-tag">ORVIONAR TECH · REACT · PYTHON · MYSQL</span>
 
-            <div class="w-info">
-              <div class="w-copy">
-                <p class="w-desc">
-                  <b>Objective:</b> A user-friendly full-stack movie rating &amp; review platform where users explore films, submit ratings and reviews, and discover movies via community feedback.
-                </p>
-                <ul class="w-bullets">
-                  <li>Enables users to write reviews and provide ratings based on their viewing experience.</li>
-                  <li>Calculates average movie ratings and supports search and filtering for easier movie discovery.</li>
-                  <li>Provides recommendations based on ratings and user preferences with an Admin Dashboard for user &amp; content moderation.</li>
-                </ul>
-                <div class="w-tech">
-                  <span>HTML</span><span>CSS</span><span>JavaScript</span><span>React JS</span><span>Python</span><span>MySQL</span><span>REST API</span><span>Render &amp; Vercel</span>
-                </div>
-              </div>
-              <div class="w-actions">
-                <button class="w-link js-open-case" data-case="moviemate" type="button">
-                  <span>VIEW CASE STUDY</span>
-                  <span class="arrow" aria-hidden="true">→</span>
-                </button>
-              </div>
+            <p class="fog-node fog-pos-bl fog-summary">
+              Community movie rating &amp; review platform with live average scores, search filters, and preference-based film picks.
+            </p>
+
+            <span class="fog-node fog-pos-mr fog-meta">REST API · ADMIN MODERATION · RENDER &amp; VERCEL</span>
+
+            <!-- Always-visible project title centerpiece -->
+            <div class="fog-title-layer">
+              <span class="fog-index">01</span>
+              <h3 class="fog-title">MOVIE-MATE</h3>
+              <span class="fog-cue">TOUCH TO CLEAR FOG</span>
             </div>
           </article>
 
           <!-- PROJECT 02: RESUMEFORGE -->
-          <article class="w-card" data-tags="all flask cloud">
-            <header class="w-head">
-              <div class="w-title-wrap">
-                <span class="w-num">02</span>
-                <h3 class="w-title" data-roll>RESUMEFORGE</h3>
-                <span class="w-status">FLASK · POSTGRESQL (NEON) · TF-IDF</span>
-              </div>
-              <span class="w-role">FULL-STACK DEVELOPER</span>
-            </header>
+          <article class="fog-project" data-tags="all flask cloud" tabindex="0" aria-label="ResumeForge project — touch or hover to clear fog">
+            <canvas class="fog-canvas" aria-hidden="true"></canvas>
 
-            <div class="w-media-wrap">
-              <button class="w-media js-open-case" data-case="resumeforge" type="button" aria-label="Open ResumeForge case study">
-                <img id="rfMainImg" src="resumeforge-hero.jpg" alt="ResumeForge landing interface and live ATS-ready resume preview" loading="lazy" />
-                <span class="w-media-badge" id="rfMainBadge">01 / LANDING &amp; LIVE BUILDER</span>
-              </button>
+            <!-- Different asymmetric positions for Project 02 -->
+            <span class="fog-node fog-pos-tl fog-tag">FLASK · POSTGRESQL (NEON) · REPORTLAB · TF-IDF</span>
 
-              <!-- Interactive 3-Screen Showcase Strip for all uploaded ResumeForge images -->
-              <div class="w-gallery" role="group" aria-label="ResumeForge application screens">
-                <button class="w-thumb is-active" type="button" data-src="resumeforge-hero.jpg" data-caption="01 / LANDING &amp; LIVE BUILDER" data-alt="ResumeForge landing interface and live ATS-ready resume preview">
-                  <img src="resumeforge-hero.jpg" alt="ResumeForge landing page thumbnail" loading="lazy" />
-                  <span>01 · Landing &amp; Live Preview</span>
-                </button>
-                <button class="w-thumb" type="button" data-src="resumeforge-ats.jpg" data-caption="02 / ATS SCREENING &amp; TF-IDF OPTIMIZER" data-alt="ResumeForge ATS Screening and Optimizer comparing Santhosh_Resume against Junior Software Developer job description">
-                  <img src="resumeforge-ats.jpg" alt="ResumeForge ATS screening thumbnail" loading="lazy" />
-                  <span>02 · ATS Screening &amp; Match Score</span>
-                </button>
-                <button class="w-thumb" type="button" data-src="resumeforge-cv.jpg" data-caption="03 / CURRICULUM VITAE TEMPLATES" data-alt="ResumeForge Curriculum Vitae Templates showing Academic CV, Executive CV, and Research and Technical CV">
-                  <img src="resumeforge-cv.jpg" alt="ResumeForge CV templates thumbnail" loading="lazy" />
-                  <span>03 · CV &amp; Resume Templates</span>
-                </button>
-              </div>
-            </div>
+            <p class="fog-node fog-pos-br fog-summary">
+              Multi-version ATS resume builder with live preview, clean PDF export, and TF-IDF job-match &amp; skill-gap scoring.
+            </p>
 
-            <div class="w-info">
-              <div class="w-copy">
-                <p class="w-desc">
-                  <b>Objective:</b> A full-stack web application helping students and freshers build professional resumes, generate clean <b>ReportLab</b> PDFs, and tailor applications with a transparent <b>TF-IDF</b> job-description match score.
-                </p>
-                <ul class="w-bullets">
-                  <li>Creates and saves multiple resume versions, so users can tailor each one for a different role.</li>
-                  <li>Provides a live preview and downloadable PDF of the resume.</li>
-                  <li>Compares a resume with a pasted job description, showing a match score, matched and missing skills, and improvement suggestions.</li>
-                  <li>Stores user accounts and resume data in a relational PostgreSQL (Neon) database, with secure password hashing.</li>
-                </ul>
-                <div class="w-tech">
-                  <span>Flask</span><span>PostgreSQL (Neon)</span><span>JavaScript</span><span>ReportLab</span><span>TF-IDF</span><span>Render</span>
-                </div>
-              </div>
-              <div class="w-actions">
-                <button class="w-link js-open-case" data-case="resumeforge" type="button">
-                  <span>INSPECT ALL 3 SCREENS</span>
-                  <span class="arrow" aria-hidden="true">→</span>
-                </button>
-              </div>
+            <span class="fog-node fog-pos-ml fog-meta">SECURE HASHING · ROLE TAILORING · RENDER</span>
+
+            <!-- Always-visible project title centerpiece -->
+            <div class="fog-title-layer">
+              <span class="fog-index">02</span>
+              <h3 class="fog-title">RESUMEFORGE</h3>
+              <span class="fog-cue">TOUCH TO CLEAR FOG</span>
             </div>
           </article>
         </div>
@@ -565,20 +505,6 @@
       </div>
     </footer>
   </main>
-
-  <!-- =========================================================
-       CASE STUDY LIGHTBOX MODAL
-  ========================================================== -->
-  <div class="modal" id="caseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
-    <div class="modal-backdrop" id="modalBackdrop"></div>
-    <div class="modal-sheet">
-      <div class="modal-top">
-        <span class="modal-index" id="modalIndex">01</span>
-        <button class="pill-sm modal-close" id="modalClose" type="button">CLOSE ✕</button>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
-    </div>
-  </div>
 
   <script src="fluid.js"></script>
   <script src="main.js"></script>

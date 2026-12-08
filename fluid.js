@@ -9,6 +9,7 @@
     dark: false,
     motion: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     pools: [],
+    fogs: [],
     tray: null,
     cursor: null
   };
@@ -479,7 +480,81 @@
   }
 
   /* --------------------------------------------------------------------------
-     3. CRISP INK CURSOR (Reduced trail blur)
+     3. FOG STAGE CUTOUT (.fog-project .fog-canvas)
+     Transparent drifting mist clouds that vanish when touched/hovered
+     and softly reform back to fog stage on release/leave.
+  -------------------------------------------------------------------------- */
+  class FogStage {
+    constructor(canvas, host, seed) {
+      this.canvas = canvas;
+      this.host = host;
+      this.ctx = canvas.getContext('2d', { alpha: true });
+      this.inView = true;
+      this.seed = seed || 0;
+      this.time = this.seed * 9.4;
+      this.density = 1;
+      this.targetDensity = 1;
+
+      this.puffs = Array.from({ length: 16 }, (_, i) => ({
+        bx: 0.14 + (i % 4) * 0.24 + (Math.random() - 0.5) * 0.08,
+        by: 0.16 + Math.floor(i / 4) * 0.22 + (Math.random() - 0.5) * 0.08,
+        rx: 0.16 + Math.random() * 0.12,
+        phase: Math.random() * Math.PI * 2,
+        spd: 0.35 + Math.random() * 0.45
+      }));
+
+      this.resize();
+      this.render(0);
+    }
+
+    resize() {
+      const r = this.host.getBoundingClientRect();
+      this.w = Math.max(1, Math.floor(r.width * 1.08));
+      this.h = Math.max(1, Math.floor(r.height * 1.12));
+      this.canvas.width = Math.min(720, this.w);
+      this.canvas.height = Math.min(420, this.h);
+    }
+
+    setRevealed(revealed) {
+      this.targetDensity = revealed ? 0 : 1;
+    }
+
+    render(dt) {
+      if (!this.inView) return;
+      this.time += dt;
+      this.density += (this.targetDensity - this.density) * 0.11;
+
+      const w = this.canvas.width;
+      const h = this.canvas.height;
+      this.ctx.clearRect(0, 0, w, h);
+
+      if (this.density < 0.015) return;
+
+      const dark = state.dark;
+      const baseRgb = dark ? '26, 26, 30' : '220, 220, 215';
+      const inkRgb = dark ? '245, 223, 178' : '17, 17, 17';
+
+      for (const p of this.puffs) {
+        const t = state.motion ? this.time * p.spd + p.phase : p.phase;
+        const cx = (p.bx + Math.sin(t) * 0.045) * w;
+        const cy = (p.by + Math.cos(t * 0.8) * 0.04) * h;
+        const rad = p.rx * Math.max(w, h);
+
+        const g = this.ctx.createRadialGradient(cx, cy, rad * 0.08, cx, cy, rad);
+        g.addColorStop(0, `rgba(${baseRgb}, ${(0.72 * this.density).toFixed(3)})`);
+        g.addColorStop(0.58, `rgba(${inkRgb}, ${(0.08 * this.density).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${baseRgb}, 0)`);
+
+        this.ctx.fillStyle = g;
+        this.ctx.beginPath();
+        this.ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        this.ctx.fill();
+      }
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     4. CRISP INK CURSOR (Reduced trail blur)
   -------------------------------------------------------------------------- */
   class InkCursor {
     constructor(canvas) {
@@ -520,7 +595,7 @@
           this.trail.forEach((p) => { p.x = this.tx; p.y = this.ty; });
           this.visible = true;
         }
-        const hoverable = e.target.closest('a, button, .w-media, .road-banner');
+        const hoverable = e.target.closest('a, button, .fog-project, .road-banner');
         this.targetRadius = hoverable ? 18 : 7;
       }, { passive: true });
 
@@ -583,6 +658,14 @@
       const el = document.getElementById(id);
       if (el) io.observe(el);
     });
+
+    state.fogs.forEach((fog) => {
+      const fogIo = new IntersectionObserver(
+        (entries) => { fog.inView = entries[0].isIntersecting; },
+        { rootMargin: '200px 0px' }
+      );
+      fogIo.observe(fog.host);
+    });
   }
 
   function initFluid() {
@@ -596,6 +679,15 @@
     if (trayCanvas) state.tray = new DevelopingTray(trayCanvas);
     if (cursorCanvas) state.cursor = new InkCursor(cursorCanvas);
 
+    document.querySelectorAll('.fog-project').forEach((card, idx) => {
+      const fc = card.querySelector('.fog-canvas');
+      if (fc) {
+        const fog = new FogStage(fc, card, idx);
+        card._fogStage = fog;
+        state.fogs.push(fog);
+      }
+    });
+
     observeVisibility();
 
     let resizeTimer = 0;
@@ -603,6 +695,7 @@
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         state.pools.forEach((p) => p.resize());
+        state.fogs.forEach((f) => f.resize());
         if (state.cursor) state.cursor.resize();
       }, 90);
     }, { passive: true });
@@ -614,6 +707,7 @@
         last = now;
 
         state.pools.forEach((p) => p.step(dt));
+        state.fogs.forEach((f) => f.render(dt));
         if (state.tray) state.tray.render();
         if (state.cursor) state.cursor.render();
       } else {
@@ -633,6 +727,7 @@
         state.tray.render();
       }
       state.pools.forEach((p) => p.render());
+      state.fogs.forEach((f) => f.render(0));
     },
     setMotion(enabled) {
       state.motion = !!enabled;

@@ -87,9 +87,12 @@
   const themeBtn = document.getElementById('themeToggle');
   const savedTheme = localStorage.getItem('sk-theme');
 
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+
   function applyTheme(dark) {
     docEl.classList.toggle('dark', dark);
     if (themeBtn) themeBtn.setAttribute('aria-pressed', String(dark));
+    if (themeMeta) themeMeta.setAttribute('content', dark ? '#0F0F11' : '#E9E9E6');
     if (window.PortfolioFluid) window.PortfolioFluid.setDark(dark);
     localStorage.setItem('sk-theme', dark ? 'dark' : 'light');
   }
@@ -345,7 +348,15 @@
       mpAction.setAttribute('data-shown', p >= 0.72 || window.innerWidth <= 680 ? 'true' : 'false');
     }
 
-    if (window.innerWidth <= 680 || !mpCurvePath || !mpSvg || !mpTotalLen) return;
+    if (window.innerWidth <= 680 || !mpCurvePath || !mpSvg || !mpTotalLen) {
+      mpCards.forEach((card) => {
+        card.style.opacity = '';
+        card.style.transform = '';
+        card.style.filter = '';
+        card.style.zIndex = '';
+      });
+      return;
+    }
 
     const svgRect = mpSvg.getBoundingClientRect();
     const visualRect = mpSvg.parentElement.getBoundingClientRect();
@@ -758,19 +769,23 @@
       if (jrnPanels[activeIdx]) jrnPanels[activeIdx].style.transform = '';
     });
 
-    // Drag & swipe navigation
+    // Drag & touch swipe navigation (horizontal swipes only, preserves vertical scroll)
     let dragStartX = null;
+    let dragStartY = null;
     jrnCarousel.addEventListener('pointerdown', (e) => {
       dragStartX = e.clientX;
-    });
+      dragStartY = e.clientY;
+    }, { passive: true });
     window.addEventListener('pointerup', (e) => {
       if (dragStartX === null) return;
       const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
       dragStartX = null;
-      if (Math.abs(dx) > 48) {
+      dragStartY = null;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.15) {
         setMilestone(dx < 0 ? activeIdx + 1 : activeIdx - 1, true);
       }
-    });
+    }, { passive: true });
 
     jrnCarousel.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') {

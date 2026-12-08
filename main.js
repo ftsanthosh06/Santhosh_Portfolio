@@ -234,8 +234,8 @@
         if (dist <= 0) {
           mpChars[i].style.color = dark ? 'rgba(233, 233, 230, 0.2)' : 'rgba(17, 17, 17, 0.2)';
         } else if (dist < 6) {
-          // Warm gold/accent crest as wave passes
-          mpChars[i].style.color = dark ? '#D8BC86' : '#8B7A41';
+          // 3rd accent color crest (terracotta / copper-bronze) as wave passes
+          mpChars[i].style.color = dark ? '#D4845E' : '#8C4A32';
         } else {
           mpChars[i].style.color = dark ? '#E9E9E6' : '#111111';
         }
@@ -270,6 +270,7 @@
       }
       const t = Math.max(0, Math.min(1, tRaw));
       const pt = mpCurvePath.getPointAtLength(t * mpTotalLen);
+      const ptAhead = mpCurvePath.getPointAtLength(Math.min(1, t + 0.015) * mpTotalLen);
       const cw = card.offsetWidth || 300;
       const ch = card.offsetHeight || 225;
       const x = offX + pt.x * scaleX - cw / 2;
@@ -281,10 +282,15 @@
       const op = Math.min(1, Math.max(0, (1 - Math.abs(t - 0.5) * 2.05) * 1.35));
       const blur = Math.max(0, (1 - focus) * 6.5);
 
+      // Realistic 3D turning & banking along the motionpath arc
+      const deltaFromCenter = t - 0.48;
+      const turnY = -deltaFromCenter * 38;
+      const bankZ = Math.max(-8, Math.min(8, (ptAhead.y - pt.y) * 0.18));
+
       card.style.opacity = op.toFixed(3);
       card.style.zIndex = String(Math.round(focus * 10) + 1);
       card.style.filter = blur > 0.2 ? `blur(${blur.toFixed(2)}px)` : 'none';
-      card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+      card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${turnY.toFixed(2)}deg) rotateZ(${bankZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
     });
   }
 
@@ -538,8 +544,7 @@
     });
   }
 
-  function fillPanel(panelEl, data, slot) {
-    panelEl.setAttribute('data-slot', slot);
+  function fillPanel(panelEl, data) {
     panelEl.innerHTML = `
       <div class="jrn-panel-top">
         <span>${data.tag}</span>
@@ -555,17 +560,27 @@
     `;
   }
 
+  // Populate all 5 persistent panels once so CSS 3D turning animates across slots
+  if (jrnPanels.length === MILESTONES.length) {
+    jrnPanels.forEach((panelEl, i) => fillPanel(panelEl, MILESTONES[i]));
+  }
+
   function setMilestone(nextIdx, animateSwap) {
     const len = MILESTONES.length;
     activeIdx = ((nextIdx % len) + len) % len;
-    const prevIdx = (activeIdx - 1 + len) % len;
-    const nextSlideIdx = (activeIdx + 1) % len;
 
-    if (jrnPanels.length === 3) {
-      fillPanel(jrnPanels[0], MILESTONES[prevIdx], 'prev');
-      fillPanel(jrnPanels[1], MILESTONES[activeIdx], 'active');
-      fillPanel(jrnPanels[2], MILESTONES[nextSlideIdx], 'next');
-    }
+    jrnPanels.forEach((panelEl, i) => {
+      const rel = (i - activeIdx + len) % len;
+      let slot = 'far-next';
+      if (rel === 0) slot = 'active';
+      else if (rel === 1) slot = 'next';
+      else if (rel === len - 1) slot = 'prev';
+      else if (rel === len - 2) slot = 'far-prev';
+      panelEl.setAttribute('data-slot', slot);
+      if (slot !== 'active') {
+        panelEl.style.transform = '';
+      }
+    });
 
     const m = MILESTONES[activeIdx];
     renderTitleMasked(m.giant);
@@ -600,24 +615,40 @@
       else setMilestone(activeIdx + 1, true);
     });
 
-    // Custom circular arrow cursor over prev/next cards
+    // Custom circular arrow cursor over side cards + realistic 3D tilt on active card
     jrnCarousel.addEventListener('pointermove', (e) => {
-      if (!jrnCursor || e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch') return;
       const panel = e.target.closest('.jrn-panel');
       const slot = panel ? panel.getAttribute('data-slot') : '';
-      if (slot === 'prev' || slot === 'next') {
-        const rect = jrnCarousel.getBoundingClientRect();
-        jrnCursor.style.left = `${e.clientX - rect.left}px`;
-        jrnCursor.style.top = `${e.clientY - rect.top}px`;
-        jrnCursor.classList.add('is-visible');
-        jrnCursor.classList.toggle('is-left', slot === 'prev');
-      } else {
-        jrnCursor.classList.remove('is-visible');
+
+      if (jrnCursor) {
+        if (slot === 'prev' || slot === 'next') {
+          const rect = jrnCarousel.getBoundingClientRect();
+          jrnCursor.style.left = `${e.clientX - rect.left}px`;
+          jrnCursor.style.top = `${e.clientY - rect.top}px`;
+          jrnCursor.classList.add('is-visible');
+          jrnCursor.classList.toggle('is-left', slot === 'prev');
+        } else {
+          jrnCursor.classList.remove('is-visible');
+        }
+      }
+
+      const activePanel = jrnPanels[activeIdx];
+      if (activePanel && motionEnabled) {
+        if (slot === 'active') {
+          const r = activePanel.getBoundingClientRect();
+          const nx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+          const ny = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+          activePanel.style.transform = `translate3d(0, 0, 36px) rotateY(${(nx * 8).toFixed(2)}deg) rotateX(${(-ny * 6).toFixed(2)}deg) scale(1.01)`;
+        } else {
+          activePanel.style.transform = '';
+        }
       }
     }, { passive: true });
 
     jrnCarousel.addEventListener('pointerleave', () => {
       if (jrnCursor) jrnCursor.classList.remove('is-visible');
+      if (jrnPanels[activeIdx]) jrnPanels[activeIdx].style.transform = '';
     });
 
     // Drag & swipe navigation

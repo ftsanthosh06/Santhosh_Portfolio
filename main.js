@@ -1,6 +1,6 @@
 /**
  * Main Portfolio Controller
- * Scroll choreography, theme transitions, filters, marquee & case study modal.
+ * Smooth inertia scroll, criss-cross roadway SVG, scroll scrub & case study modal.
  */
 (function () {
   'use strict';
@@ -27,7 +27,7 @@
   }
 
   if (themeBtn) {
-    themeBtn.addEventListener('click', (e) => {
+    themeBtn.addEventListener('click', () => {
       const nextDark = !docEl.classList.contains('dark');
       const rect = themeBtn.getBoundingClientRect();
       docEl.style.setProperty('--vt-x', `${rect.left + rect.width / 2}px`);
@@ -50,12 +50,102 @@
     motionBtn.addEventListener('click', () => {
       motionEnabled = !motionEnabled;
       motionBtn.setAttribute('aria-pressed', String(motionEnabled));
+      docEl.classList.toggle('smooth-scroll', motionEnabled);
       if (window.PortfolioFluid) window.PortfolioFluid.setMotion(motionEnabled);
     });
   }
 
   /* --------------------------------------------------------------------------
-     3. HERO ROLE MORPH
+     3. SMOOTH INERTIA SCROLLING (Lenis-style lightweight RAF damper)
+  -------------------------------------------------------------------------- */
+  const modal = document.getElementById('caseModal');
+  let targetY = window.scrollY;
+  let currentY = window.scrollY;
+  let isAnimatingScroll = false;
+
+  if (motionEnabled) {
+    docEl.classList.add('smooth-scroll');
+  }
+
+  function maxScrollY() {
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
+
+  function stepSmoothScroll() {
+    if (!isAnimatingScroll) return;
+    const diff = targetY - currentY;
+    if (Math.abs(diff) < 0.6) {
+      currentY = targetY;
+      window.scrollTo(0, Math.round(currentY));
+      isAnimatingScroll = false;
+      scheduleScrollUpdate();
+      return;
+    }
+    currentY += diff * 0.13;
+    window.scrollTo(0, currentY);
+    scheduleScrollUpdate();
+    requestAnimationFrame(stepSmoothScroll);
+  }
+
+  function scrollToTarget(y) {
+    targetY = Math.max(0, Math.min(maxScrollY(), y));
+    if (!motionEnabled) {
+      window.scrollTo(0, targetY);
+      currentY = targetY;
+      scheduleScrollUpdate();
+      return;
+    }
+    if (!isAnimatingScroll) {
+      currentY = window.scrollY;
+      isAnimatingScroll = true;
+      requestAnimationFrame(stepSmoothScroll);
+    }
+  }
+
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (!motionEnabled || (modal && !modal.hidden) || e.ctrlKey) return;
+      if (e.target.closest('.modal-sheet')) return;
+      e.preventDefault();
+      if (!isAnimatingScroll) {
+        currentY = window.scrollY;
+        targetY = currentY;
+      }
+      const multiplier = e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? window.innerHeight : 1;
+      scrollToTarget(targetY + e.deltaY * multiplier);
+    },
+    { passive: false }
+  );
+
+  // Sync smooth scroll target if user drags scrollbar or uses keyboard
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!isAnimatingScroll) {
+        currentY = window.scrollY;
+        targetY = currentY;
+      }
+      scheduleScrollUpdate();
+    },
+    { passive: true }
+  );
+
+  // Smooth anchor links
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (e) => {
+      const id = anchor.getAttribute('href');
+      if (!id || id === '#') return;
+      const dest = document.querySelector(id);
+      if (!dest) return;
+      e.preventDefault();
+      const top = dest.getBoundingClientRect().top + window.scrollY;
+      scrollToTarget(top);
+    });
+  });
+
+  /* --------------------------------------------------------------------------
+     4. HERO ROLE MORPH
   -------------------------------------------------------------------------- */
   const roleLayers = Array.from(document.querySelectorAll('#heroRole .role-layer'));
   let roleIdx = 0;
@@ -69,7 +159,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     4. INTRO WORD-BY-WORD SCROLL SCRUB
+     5. INTRO WORD-BY-WORD SCROLL SCRUB
   -------------------------------------------------------------------------- */
   const introEl = document.getElementById('intro');
   const stmtEl = document.getElementById('introStatement');
@@ -84,7 +174,99 @@
   }
 
   /* --------------------------------------------------------------------------
-     5. ABOUT OPPOSING SCROLL & DOCK VISIBILITY
+     6. CRISS-CROSS MONOCHROME ROADWAY GENERATOR (2023 – 2027+)
+  -------------------------------------------------------------------------- */
+  const roadwayStage = document.getElementById('roadwayStage');
+  const roadwaySvg = document.getElementById('roadwaySvg');
+  const roadAsphalt = document.getElementById('roadAsphalt');
+  const roadEdges = document.getElementById('roadEdges');
+  const roadDashes = document.getElementById('roadDashes');
+  const roadProgress = document.getElementById('roadProgress');
+  const roadFuture = document.getElementById('roadFuture');
+  const roadStops = Array.from(document.querySelectorAll('.road-stop'));
+  let roadPathLength = 0;
+
+  function buildRoadwayPath() {
+    if (!roadwayStage || !roadwaySvg || !roadStops.length) return;
+    const stageRect = roadwayStage.getBoundingClientRect();
+    const w = stageRect.width;
+    const h = stageRect.height;
+    roadwaySvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+    const isMobile = window.innerWidth <= 960;
+    const pts = roadStops.map((stop, idx) => {
+      const node = stop.querySelector('.road-node');
+      const r = (node || stop).getBoundingClientRect();
+      let x = r.left - stageRect.left + r.width / 2;
+      const y = r.top - stageRect.top + r.height / 2;
+
+      // Subtle criss-cross lateral sway on desktop while passing cleanly through nodes
+      if (!isMobile && idx < roadStops.length - 1) {
+        const offset = stop.classList.contains('is-left') ? -54 : 54;
+        if (node) node.style.transform = `translateX(${offset}px)`;
+        x += offset;
+      } else if (node) {
+        node.style.transform = '';
+      }
+      return { x, y };
+    });
+
+    // Main completed roadway path: 2023 -> 2024 -> 2025 -> 2026
+    const mainEnd = Math.max(1, pts.length - 1);
+    let mainD = `M ${pts[0].x.toFixed(1)} ${Math.max(0, pts[0].y - 36).toFixed(1)} L ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+
+    for (let i = 0; i < mainEnd - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      const midY = (a.y + b.y) / 2;
+      // Wide criss-cross S-curve sweep
+      const swing = isMobile ? 0 : (i % 2 === 0 ? -95 : 95);
+      mainD += ` C ${(a.x + swing).toFixed(1)} ${midY.toFixed(1)}, ${(b.x - swing).toFixed(1)} ${midY.toFixed(1)}, ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+    }
+
+    // Continuing horizon path: 2026 -> 2027 -> open forward road
+    const lastMain = pts[mainEnd - 1];
+    const horizon = pts[pts.length - 1];
+    const hMidY = (lastMain.y + horizon.y) / 2;
+    const futureD = `M ${lastMain.x.toFixed(1)} ${lastMain.y.toFixed(1)} C ${lastMain.x.toFixed(1)} ${hMidY.toFixed(1)}, ${horizon.x.toFixed(1)} ${hMidY.toFixed(1)}, ${horizon.x.toFixed(1)} ${horizon.y.toFixed(1)} L ${horizon.x.toFixed(1)} ${(horizon.y + 84).toFixed(1)}`;
+
+    [roadAsphalt, roadEdges, roadDashes, roadProgress].forEach((el) => {
+      if (el) el.setAttribute('d', mainD);
+    });
+    if (roadFuture) roadFuture.setAttribute('d', futureD);
+
+    if (roadProgress) {
+      roadPathLength = roadProgress.getTotalLength();
+      roadProgress.style.strokeDasharray = `${roadPathLength}`;
+      updateRoadProgress();
+    }
+  }
+
+  function updateRoadProgress() {
+    if (!roadwayStage || !roadProgress || !roadPathLength) return;
+    const rect = roadwayStage.getBoundingClientRect();
+    const vh = window.innerHeight || 900;
+    const progress = Math.max(0, Math.min(1, (vh * 0.72 - rect.top) / Math.max(1, rect.height * 0.78)));
+    roadProgress.style.strokeDashoffset = `${(roadPathLength * (1 - progress)).toFixed(1)}`;
+  }
+
+  // Reveal milestone banners as they enter viewport
+  if ('IntersectionObserver' in window && roadStops.length) {
+    const roadIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add('is-in');
+        });
+      },
+      { threshold: 0.18, rootMargin: '0px 0px -6% 0px' }
+    );
+    roadStops.forEach((s) => roadIo.observe(s));
+  } else {
+    roadStops.forEach((s) => s.classList.add('is-in'));
+  }
+
+  /* --------------------------------------------------------------------------
+     7. UNIFIED SCROLL UPDATES (Dock, Intro Scrub, About Parallax, Roadway)
   -------------------------------------------------------------------------- */
   const dock = document.getElementById('dock');
   const dockToggle = document.getElementById('dockToggle');
@@ -106,18 +288,26 @@
 
   let lastScrollY = window.scrollY;
   let scrollBoost = 0;
+  let scrollRafPending = false;
+
+  function scheduleScrollUpdate() {
+    if (scrollRafPending) return;
+    scrollRafPending = true;
+    requestAnimationFrame(() => {
+      scrollRafPending = false;
+      updateOnScroll();
+    });
+  }
 
   function updateOnScroll() {
     const sy = window.scrollY;
     const vh = window.innerHeight || 900;
 
-    // Dock visibility after scrolling past 65% of hero
     if (dock && heroSection) {
       const heroBottom = heroSection.offsetTop + heroSection.offsetHeight * 0.65;
       dock.classList.toggle('is-visible', sy > heroBottom || window.innerWidth <= 680);
     }
 
-    // Intro scrub progress
     if (introEl && wordSpans.length && progEl) {
       const start = introEl.offsetTop;
       const span = Math.max(1, introEl.offsetHeight - vh);
@@ -130,7 +320,6 @@
       }
     }
 
-    // About opposing display text
     if (aboutStage) {
       const rect = aboutStage.getBoundingClientRect();
       const centerNorm = (rect.top + rect.height / 2 - vh / 2) / vh;
@@ -138,22 +327,45 @@
       aboutStage.style.setProperty('--s', clamped.toFixed(3));
     }
 
-    scrollBoost = Math.min(14, Math.abs(sy - lastScrollY) * 0.35);
+    updateRoadProgress();
+
+    scrollBoost = Math.min(14, Math.abs(sy - lastScrollY) * 0.32);
     lastScrollY = sy;
   }
 
-  window.addEventListener('scroll', updateOnScroll, { passive: true });
-  window.addEventListener('resize', updateOnScroll);
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      buildRoadwayPath();
+      updateOnScroll();
+    }, 80);
+  }, { passive: true });
+
+  window.addEventListener('load', () => {
+    buildRoadwayPath();
+    updateOnScroll();
+  });
+  buildRoadwayPath();
   updateOnScroll();
 
   /* --------------------------------------------------------------------------
-     6. VELOCITY-DRIVEN MARQUEE BAND
+     8. VELOCITY-DRIVEN MARQUEE BAND (Viewport culled)
   -------------------------------------------------------------------------- */
+  const bandSec = document.querySelector('.band');
   const marqueeTrack = document.getElementById('marqueeTrack');
   let marqueeX = 0;
+  let marqueeInView = true;
+
+  if ('IntersectionObserver' in window && bandSec) {
+    new IntersectionObserver(
+      (entries) => { marqueeInView = entries[0].isIntersecting; },
+      { rootMargin: '180px 0px' }
+    ).observe(bandSec);
+  }
 
   function animateMarquee() {
-    if (marqueeTrack) {
+    if (marqueeTrack && marqueeInView && !document.hidden) {
       const firstGroup = marqueeTrack.querySelector('.band-group');
       const groupWidth = firstGroup ? firstGroup.getBoundingClientRect().width : 0;
       if (motionEnabled && groupWidth > 0) {
@@ -170,7 +382,7 @@
   requestAnimationFrame(animateMarquee);
 
   /* --------------------------------------------------------------------------
-     7. PROJECT FILTERS & RESUMEFORGE 3-SCREEN SWITCHER
+     9. PROJECT FILTERS & RESUMEFORGE 3-SCREEN SWITCHER
   -------------------------------------------------------------------------- */
   const filterBtns = Array.from(document.querySelectorAll('.w-filter'));
   const workCards = Array.from(document.querySelectorAll('.w-card'));
@@ -189,6 +401,7 @@
         const match = filter === 'all' || tags.includes(filter);
         card.classList.toggle('is-hidden', !match);
       });
+      setTimeout(buildRoadwayPath, 50);
     });
   });
 
@@ -211,7 +424,7 @@
   });
 
   /* --------------------------------------------------------------------------
-     8. FOOTER LETTER ROLL WAVE
+     10. FOOTER LETTER ROLL WAVE
   -------------------------------------------------------------------------- */
   const footTitle = document.getElementById('footTitle');
   if (footTitle) {
@@ -221,14 +434,14 @@
         .map((ch, i) =>
           ch === ' '
             ? ' '
-            : `<span class="roll-char" style="transition-delay:${(i * 22)}ms">${ch}</span>`
+            : `<span class="roll-char" style="transition-delay:${i * 22}ms">${ch}</span>`
         )
         .join('');
     });
   }
 
   /* --------------------------------------------------------------------------
-     9. ONE-CLICK COPY BUTTONS
+     11. ONE-CLICK COPY BUTTONS
   -------------------------------------------------------------------------- */
   document.querySelectorAll('.js-copy').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -253,7 +466,7 @@
   });
 
   /* --------------------------------------------------------------------------
-     10. PROJECT CASE STUDY MODAL
+     12. PROJECT CASE STUDY MODAL
   -------------------------------------------------------------------------- */
   const CASES = {
     moviemate: {
@@ -305,7 +518,6 @@
     }
   };
 
-  const modal = document.getElementById('caseModal');
   const modalBody = document.getElementById('modalBody');
   const modalIndex = document.getElementById('modalIndex');
   const modalClose = document.getElementById('modalClose');
@@ -362,7 +574,7 @@
   });
 
   /* --------------------------------------------------------------------------
-     11. BOOT FLUID SIMULATIONS
+     13. BOOT FLUID SIMULATIONS
   -------------------------------------------------------------------------- */
   if (window.PortfolioFluid) {
     window.PortfolioFluid.init();

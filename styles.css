@@ -54,6 +54,10 @@ html {
   overflow-x: clip;
 }
 
+html.smooth-scroll {
+  scroll-behavior: auto;
+}
+
 html.ink-cur,
 html.ink-cur * {
   cursor: none !important;
@@ -1038,17 +1042,17 @@ html.dark .ab-hello {
   position: relative;
   z-index: 2;
   margin: 0;
-  width: clamp(240px, 28vw, 390px);
+  width: clamp(270px, 31vw, 430px);
   flex-shrink: 0;
 }
 
 .portrait-tray {
   width: 100%;
   aspect-ratio: 4 / 5;
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
   position: relative;
 }
 
@@ -1174,19 +1178,304 @@ html.dark .ab-hello {
 }
 
 /* ==========================================================================
-   06. CREDENTIALS & DOSSIER (EXPERIENCE, EDUCATION, COMPETENCIES, EXTRAS)
+   06. CREDENTIALS — CRISS-CROSS MONOCHROME ROADWAY (2023 – 2027+)
    ========================================================================== */
 .credentials {
   padding: 0 0 var(--sec);
 }
 
 .cred-heading {
-  margin: 18px 0 clamp(40px, 7vh, 72px);
+  margin: 18px 0 20px;
   font-size: var(--t-display);
   font-weight: 400;
   line-height: 0.92;
   letter-spacing: -0.025em;
   text-transform: uppercase;
+  color: var(--ink);
+}
+
+.road-intro {
+  margin: 0 0 clamp(44px, 7vh, 80px);
+  max-width: 58ch;
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.roadway-stage {
+  position: relative;
+  margin-bottom: clamp(64px, 10vh, 110px);
+  padding: 20px 0 clamp(60px, 9vh, 100px);
+}
+
+.roadway-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+.road-asphalt {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.065);
+  stroke-width: 68px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html.dark .road-asphalt {
+  stroke: rgba(233, 233, 230, 0.075);
+}
+
+.road-edges {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.16);
+  stroke-width: 70px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.18;
+}
+
+html.dark .road-edges {
+  stroke: rgba(233, 233, 230, 0.22);
+}
+
+.road-dashes {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.28);
+  stroke-width: 1.5px;
+  stroke-dasharray: 10 14;
+  stroke-linecap: round;
+}
+
+html.dark .road-dashes {
+  stroke: rgba(233, 233, 230, 0.28);
+}
+
+.road-progress {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease;
+}
+
+.road-future {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-dasharray: 6 12;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.road-stops {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(44px, 7vh, 76px);
+}
+
+.road-stop {
+  display: grid;
+  grid-template-columns: 1fr 120px 1fr;
+  align-items: center;
+  gap: 0 24px;
+  opacity: 0.28;
+  transform: translateY(18px);
+  transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+}
+
+.road-stop.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.road-stop.is-left .road-banner {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.road-stop.is-left .road-node {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.road-stop.is-right .road-node {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.road-stop.is-right .road-banner {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.road-stop.is-horizon {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.road-node {
+  justify-self: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--bg) 82%, transparent);
+  transition: background-color 0.35s ease, color 0.35s ease, transform 0.4s var(--ease);
+}
+
+.road-stop.is-in .road-node {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.road-node.is-beacon {
+  width: 80px;
+  height: 80px;
+  animation: beaconPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes beaconPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(17, 17, 17, 0.25); }
+  50% { box-shadow: 0 0 0 14px rgba(17, 17, 17, 0); }
+}
+
+html.dark .road-node.is-beacon {
+  animation: beaconPulseDark 2.8s ease-in-out infinite;
+}
+
+@keyframes beaconPulseDark {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(233, 233, 230, 0.25); }
+  50% { box-shadow: 0 0 0 14px rgba(233, 233, 230, 0); }
+}
+
+.road-banner {
+  position: relative;
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(6px);
+  transition: border-color 0.35s ease, transform 0.35s var(--ease);
+}
+
+.road-banner:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.banner-horizon {
+  max-width: 660px;
+  width: 100%;
+  text-align: left;
+  border-style: dashed;
+  border-color: var(--ink);
+}
+
+.banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.banner-year {
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.banner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.road-banner h3 {
+  margin: 0 0 6px;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.banner-sub {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.banner-meta span {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.banner-note {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.banner-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.banner-list strong,
+.banner-note strong,
+.banner-sub strong {
+  font-weight: 500;
   color: var(--ink);
 }
 
@@ -1205,62 +1494,6 @@ html.dark .ab-hello {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink);
-}
-
-.cred-row {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: 24px 48px;
-  padding: 28px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.cred-left h3 {
-  margin: 0 0 6px;
-  font-size: clamp(20px, 2vw, 26px);
-  font-weight: 400;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-
-.cred-sub {
-  margin: 0 0 8px;
-  font-size: 15px;
-  color: var(--text);
-}
-
-.cred-date {
-  display: inline-block;
-  font-size: var(--t-label);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.cred-bullets {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  color: var(--text);
-}
-
-.cred-bullets strong {
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.cred-metric {
-  margin: 0 0 6px;
-  font-size: var(--t-lead);
-  color: var(--ink);
-}
-
-.cred-note {
-  margin: 0;
-  color: var(--text);
 }
 
 .comp-grid {
@@ -1286,36 +1519,6 @@ html.dark .ab-hello {
 
 .comp-v {
   font-size: 16px;
-  color: var(--ink);
-}
-
-.extras-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px 48px;
-  padding-top: 24px;
-}
-
-.extra-col h4 {
-  margin: 0 0 12px;
-  font-size: var(--t-label);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.extra-col h4:not(:first-child) {
-  margin-top: 28px;
-}
-
-.extra-item {
-  margin: 0;
-  color: var(--text);
-}
-
-.extra-item strong {
-  font-weight: 500;
   color: var(--ink);
 }
 
@@ -1542,25 +1745,56 @@ html:not(.dark) .pool .pill-sm:hover {
   .ab-side {
     grid-column: 1 / -1;
   }
-  .cred-row,
-  .comp-row,
-  .extras-grid {
+  .comp-row {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 10px;
+  }
+  .road-stop,
+  .road-stop.is-left,
+  .road-stop.is-right {
+    grid-template-columns: 56px 1fr;
+    gap: 0 18px;
+  }
+  .road-stop.is-left .road-node,
+  .road-stop.is-right .road-node {
+    grid-column: 1;
+    grid-row: 1;
+    width: 54px;
+    height: 54px;
+    font-size: 11px;
+  }
+  .road-stop.is-left .road-banner,
+  .road-stop.is-right .road-banner {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .road-stop.is-horizon {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+  }
+  .road-stop.is-horizon .road-node {
+    justify-self: start;
+    width: 60px;
+    height: 60px;
   }
   .w-info {
     grid-template-columns: 1fr;
+  }
+  .ab-stage {
+    min-height: 0;
+    padding: 44px 0 18px;
   }
   .ab-hello {
     position: absolute;
     font-size: clamp(44px, 14vw, 96px);
   }
   .ab-hello-left {
-    top: 12%;
+    top: 6%;
     left: 2%;
   }
   .ab-hello-right {
-    bottom: 14%;
+    top: 62%;
+    bottom: auto;
     right: 2%;
   }
 }

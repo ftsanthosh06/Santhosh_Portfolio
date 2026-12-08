@@ -1,6 +1,6 @@
 /**
- * Interactive Fluid Ink Simulations, Developing Tray & Custom Ink Cursor
- * Pure vanilla HTML5 Canvas — zero external dependencies.
+ * Interactive Fluid Ink Pools, Transparent Portrait Cutout & Crisp Ink Cursor
+ * Optimized with IntersectionObserver viewport culling & visibility pause.
  */
 (function (global) {
   'use strict';
@@ -15,16 +15,17 @@
 
   /* --------------------------------------------------------------------------
      1. FLUID INK POOL (Hero & Footer)
-     Uses a 2D semi-Lagrangian dye + velocity field with organic edge rendering.
+     Sharp liquid-ink threshold rendering with minimal cursor blur.
   -------------------------------------------------------------------------- */
   class FluidPool {
     constructor(canvas, seedVariant) {
       this.canvas = canvas;
-      this.ctx = canvas.getContext('2d');
+      this.ctx = canvas.getContext('2d', { alpha: false });
       this.seedVariant = seedVariant || 0;
+      this.inView = true;
 
-      this.cols = 180;
-      this.rows = 110;
+      this.cols = 220;
+      this.rows = 136;
       const n = this.cols * this.rows;
 
       this.vx = new Float32Array(n);
@@ -40,20 +41,21 @@
       this.offCtx = this.off.getContext('2d');
       this.imgData = this.offCtx.createImageData(this.cols, this.rows);
 
-      this.sparkles = Array.from({ length: 46 }, () => ({
+      this.sparkles = Array.from({ length: 42 }, () => ({
         x: Math.random(),
         y: Math.random(),
-        r: 0.6 + Math.random() * 1.5,
+        r: 0.7 + Math.random() * 1.4,
         phase: Math.random() * Math.PI * 2,
         speed: 0.015 + Math.random() * 0.03
       }));
 
-      this.pointer = { x: 0.5, y: 0.5, px: 0.5, py: 0.5, active: false };
+      this.pointer = { x: 0.5, y: 0.5, px: 0.5, py: 0.5 };
       this.time = this.seedVariant * 17.3;
 
       this.resize();
       this.seedInitialInk();
       this.bindEvents();
+      this.render();
     }
 
     resize() {
@@ -69,18 +71,18 @@
     seedInitialInk() {
       const blobs = this.seedVariant === 0
         ? [
-            { x: 0.24, y: 0.34, r: 0.16, a: 1.0 },
-            { x: 0.68, y: 0.56, r: 0.21, a: 1.0 },
-            { x: 0.45, y: 0.22, r: 0.11, a: 0.9 },
-            { x: 0.80, y: 0.26, r: 0.13, a: 0.85 }
+            { x: 0.24, y: 0.34, r: 0.15, a: 1.0 },
+            { x: 0.68, y: 0.56, r: 0.20, a: 1.0 },
+            { x: 0.45, y: 0.22, r: 0.11, a: 0.92 },
+            { x: 0.80, y: 0.26, r: 0.13, a: 0.88 }
           ]
         : [
-            { x: 0.30, y: 0.48, r: 0.19, a: 1.0 },
-            { x: 0.72, y: 0.32, r: 0.16, a: 0.95 },
+            { x: 0.30, y: 0.48, r: 0.18, a: 1.0 },
+            { x: 0.72, y: 0.32, r: 0.15, a: 0.95 },
             { x: 0.52, y: 0.72, r: 0.14, a: 0.9 }
           ];
       for (const b of blobs) {
-        this.addInk(b.x, b.y, b.r, b.a, (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.6);
+        this.addInk(b.x, b.y, b.r, b.a, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.5);
       }
     }
 
@@ -101,11 +103,11 @@
           const dy = y - cy;
           const d2 = dx * dx + dy * dy;
           if (d2 < r2) {
-            const w = Math.pow(1 - d2 / r2, 1.6);
+            const w = Math.pow(1 - d2 / r2, 1.15);
             const idx = y * this.cols + x;
             this.dye[idx] = Math.min(1.4, this.dye[idx] + amount * w);
-            this.vx[idx] += fx * w * 1.4;
-            this.vy[idx] += fy * w * 1.4;
+            this.vx[idx] += fx * w * 1.35;
+            this.vy[idx] += fy * w * 1.35;
           }
         }
       }
@@ -122,29 +124,30 @@
       };
 
       host.addEventListener('pointermove', (e) => {
+        if (!this.inView) return;
         const p = toNorm(e);
-        const dx = (p.x - this.pointer.px) * 14;
-        const dy = (p.y - this.pointer.py) * 14;
+        const dx = (p.x - this.pointer.px) * 12;
+        const dy = (p.y - this.pointer.py) * 12;
         this.pointer.px = p.x;
         this.pointer.py = p.y;
         this.pointer.x = p.x;
         this.pointer.y = p.y;
-        this.pointer.active = true;
 
-        this.addInk(p.x, p.y, 0.085, 0.34, dx, dy);
+        // Tighter, crisper brush wake with minimal blur
+        this.addInk(p.x, p.y, 0.052, 0.36, dx, dy);
       }, { passive: true });
 
       host.addEventListener('pointerdown', (e) => {
         if (e.target.closest('a, button')) return;
         const p = toNorm(e);
         for (let i = 0; i < 6; i++) {
-          const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.5;
-          const spd = 0.7 + Math.random() * 0.8;
+          const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.45;
+          const spd = 0.65 + Math.random() * 0.75;
           this.addInk(
-            p.x + Math.cos(ang) * 0.025,
-            p.y + Math.sin(ang) * 0.025,
-            0.09 + Math.random() * 0.05,
-            0.95,
+            p.x + Math.cos(ang) * 0.02,
+            p.y + Math.sin(ang) * 0.02,
+            0.075 + Math.random() * 0.04,
+            0.98,
             Math.cos(ang) * spd,
             Math.sin(ang) * spd
           );
@@ -153,61 +156,56 @@
     }
 
     step(dt) {
+      if (!this.inView) return;
       this.time += dt;
-      const cols = this.cols;
-      const rows = this.rows;
 
-      // Subtle autonomous ambient curl so the ink breathes naturally
       if (state.motion) {
+        const cols = this.cols;
+        const rows = this.rows;
         const sx = 0.5 + 0.28 * Math.sin(this.time * 0.42 + this.seedVariant);
         const sy = 0.5 + 0.24 * Math.cos(this.time * 0.33 + this.seedVariant * 2);
         this.addInk(
           sx,
           sy,
-          0.06,
-          0.028,
+          0.052,
+          0.03,
           Math.cos(this.time * 0.7) * 0.12,
           Math.sin(this.time * 0.6) * 0.12
         );
 
-        // Advect velocity + dye (semi-Lagrangian)
         const advect = (src, dst, damp) => {
           for (let y = 1; y < rows - 1; y++) {
+            const rowOff = y * cols;
             for (let x = 1; x < cols - 1; x++) {
-              const idx = y * cols + x;
+              const idx = rowOff + x;
               let px = x - this.vx[idx] * 0.72;
               let py = y - this.vy[idx] * 0.72;
 
-              px = Math.max(0.5, Math.min(cols - 1.5, px));
-              py = Math.max(0.5, Math.min(rows - 1.5, py));
+              if (px < 0.5) px = 0.5;
+              else if (px > cols - 1.5) px = cols - 1.5;
+              if (py < 0.5) py = 0.5;
+              else if (py > rows - 1.5) py = rows - 1.5;
 
-              const x0 = Math.floor(px);
-              const y0 = Math.floor(py);
+              const x0 = px | 0;
+              const y0 = py | 0;
               const tx = px - x0;
               const ty = py - y0;
 
               const i00 = y0 * cols + x0;
-              const i10 = i00 + 1;
-              const i01 = i00 + cols;
-              const i11 = i01 + 1;
-
-              const top = src[i00] * (1 - tx) + src[i10] * tx;
-              const bot = src[i01] * (1 - tx) + src[i11] * tx;
+              const top = src[i00] * (1 - tx) + src[i00 + 1] * tx;
+              const bot = src[i00 + cols] * (1 - tx) + src[i00 + cols + 1] * tx;
               dst[idx] = (top * (1 - ty) + bot * ty) * damp;
             }
           }
         };
 
-        advect(this.vx, this.vxNext, 0.965);
-        advect(this.vy, this.vyNext, 0.965);
-        advect(this.dye, this.dyeNext, 0.9965);
+        advect(this.vx, this.vxNext, 0.962);
+        advect(this.vy, this.vyNext, 0.962);
+        advect(this.dye, this.dyeNext, 0.9962);
 
-        // Gentle baseline floor so ink never vanishes completely
-        for (let i = 0; i < this.dyeNext.length; i++) {
-          this.vx[i] = this.vxNext[i];
-          this.vy[i] = this.vyNext[i];
-          this.dye[i] = this.dyeNext[i];
-        }
+        this.vx.set(this.vxNext);
+        this.vy.set(this.vyNext);
+        this.dye.set(this.dyeNext);
       }
 
       this.render();
@@ -216,27 +214,27 @@
     render() {
       const data = this.imgData.data;
       const dark = state.dark;
+      const len = this.dye.length;
 
-      // Light mode: paper #E9E9E6 (233,233,230) -> deep ink #111111 (17,17,17)
-      // Dark mode: obsidian #0F0F11 (15,15,17) -> warm champagne ink #D8BC86 / #F5DFB2
-      for (let i = 0; i < this.dye.length; i++) {
-        const v = Math.max(0, Math.min(1, this.dye[i]));
-        // Crisp organic ink edge curve (minimal blur)
-        const edge = Math.max(0, Math.min(1, (v - 0.22) * 7.8));
+      for (let i = 0; i < len; i++) {
+        const v = this.dye[i];
+        // Crisp ink threshold (eliminates muddy blurry edges)
+        let edge = (v - 0.28) * 18.0;
+        if (edge < 0) edge = 0;
+        else if (edge > 1) edge = 1;
         const smooth = edge * edge * (3 - 2 * edge);
         const p = i * 4;
 
         if (!dark) {
-          data[p] = Math.round(233 - smooth * (233 - 17));
-          data[p + 1] = Math.round(233 - smooth * (233 - 17));
-          data[p + 2] = Math.round(230 - smooth * (230 - 17));
+          data[p] = (233 - smooth * 216) | 0;
+          data[p + 1] = (233 - smooth * 216) | 0;
+          data[p + 2] = (230 - smooth * 213) | 0;
           data[p + 3] = 255;
         } else {
-          // Warm champagne shimmer modulated by density
-          const glow = smooth * 0.44;
-          data[p] = Math.round(15 + glow * (225 - 15));
-          data[p + 1] = Math.round(15 + glow * (192 - 15));
-          data[p + 2] = Math.round(17 + glow * (132 - 17));
+          const glow = smooth * 0.48;
+          data[p] = (15 + glow * 210) | 0;
+          data[p + 1] = (15 + glow * 177) | 0;
+          data[p + 2] = (17 + glow * 115) | 0;
           data[p + 3] = 255;
         }
       }
@@ -247,11 +245,10 @@
       this.ctx.imageSmoothingQuality = 'high';
       this.ctx.drawImage(this.off, 0, 0, this.width, this.height);
 
-      // Dark mode champagne glitter particles
       if (dark) {
         for (const s of this.sparkles) {
-          s.phase += state.motion ? s.speed : 0;
-          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase));
+          if (state.motion) s.phase += s.speed;
+          const alpha = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase));
           this.ctx.fillStyle = `rgba(245, 223, 178, ${alpha.toFixed(2)})`;
           this.ctx.beginPath();
           this.ctx.arc(s.x * this.width, s.y * this.height, s.r, 0, Math.PI * 2);
@@ -263,17 +260,18 @@
   }
 
   /* --------------------------------------------------------------------------
-     2. DEVELOPING TRAY (#about portrait canvas)
-     "Stir the tray. It develops again."
+     2. TRANSPARENT PORTRAIT CUTOUT WITH DEVELOPING RIPPLES (#about)
+     Removes the sunlit wall & rectangular borders into true alpha transparency.
   -------------------------------------------------------------------------- */
   class DevelopingTray {
     constructor(canvas) {
       this.canvas = canvas;
-      this.ctx = canvas.getContext('2d');
+      this.ctx = canvas.getContext('2d', { alpha: true });
       this.w = 600;
       this.h = 750;
       this.canvas.width = this.w;
       this.canvas.height = this.h;
+      this.inView = true;
 
       this.art = document.createElement('canvas');
       this.art.width = this.w;
@@ -297,12 +295,14 @@
       this.photo.onload = () => {
         this.photoLoaded = true;
         this.drawArtwork();
+        this.render();
       };
       this.photo.src = 'santhosh-portrait.jpg';
 
       this.drawArtwork();
-      this.fillMask(0.92);
+      this.fillMask(0.95);
       this.bindEvents();
+      this.render();
     }
 
     drawArtwork() {
@@ -311,49 +311,73 @@
       const h = this.h;
       const dark = state.dark;
 
-      const bg = dark ? '#1A1A1D' : '#E9E9E6';
-      const ink = dark ? '#E9E9E6' : '#111111';
-      const muted = dark ? '#8C8C86' : '#5C5C56';
+      c.clearRect(0, 0, w, h);
 
-      c.fillStyle = bg;
-      c.fillRect(0, 0, w, h);
-
-      if (this.photoLoaded) {
-        // Cover-crop portrait cleanly into 4:5 tray with monochrome contrast
-        const iw = this.photo.naturalWidth || w;
-        const ih = this.photo.naturalHeight || h;
-        const scale = Math.max(w / iw, h / ih);
-        const dw = iw * scale;
-        const dh = ih * scale;
-        const dx = (w - dw) / 2;
-        const dy = (h - dh) / 2;
-
-        c.save();
-        c.filter = dark ? 'grayscale(1) contrast(1.08) brightness(0.92)' : 'grayscale(1) contrast(1.06)';
-        c.drawImage(this.photo, dx, dy, dw, dh);
-        c.restore();
-
-        // Subtle smoky ink vignette at edges so portrait blends into paper/obsidian
-        const vig = c.createRadialGradient(w * 0.52, h * 0.46, w * 0.28, w * 0.5, h * 0.5, w * 0.78);
-        vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(0.75, dark ? 'rgba(15,15,17,0.18)' : 'rgba(233,233,230,0.12)');
-        vig.addColorStop(1, dark ? 'rgba(15,15,17,0.68)' : 'rgba(233,233,230,0.55)');
-        c.fillStyle = vig;
-        c.fillRect(0, 0, w, h);
-      } else {
-        // Immediate clean fallback while portrait loads
-        c.strokeStyle = ink;
-        c.lineWidth = 1.5;
-        c.strokeRect(28, 28, w - 56, h - 56);
-        c.fillStyle = ink;
+      if (!this.photoLoaded) {
+        c.fillStyle = dark ? '#E9E9E6' : '#111111';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.font = '400 148px "Uncut Sans", Helvetica, Arial, sans-serif';
-        c.fillText('SK', w / 2, h * 0.46);
-        c.fillStyle = muted;
-        c.font = '500 13px "Uncut Sans", Helvetica, Arial, sans-serif';
-        c.fillText('SANTHOSH KUMAR', w / 2, h * 0.78);
+        c.fillText('SK', w / 2, h * 0.48);
+        return;
       }
+
+      const iw = this.photo.naturalWidth || w;
+      const ih = this.photo.naturalHeight || h;
+      const scale = Math.max(w / iw, h / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (w - dw) / 2;
+      const dy = (h - dh) / 2;
+
+      c.save();
+      c.filter = dark ? 'grayscale(1) contrast(1.12) brightness(1.04)' : 'grayscale(1) contrast(1.08)';
+      c.drawImage(this.photo, dx, dy, dw, dh);
+      c.restore();
+
+      // Convert bright sunlit wall & outer edges into true transparent cutout alpha
+      const img = c.getImageData(0, 0, w, h);
+      const d = img.data;
+
+      for (let y = 0; y < h; y++) {
+        const ny = y / h;
+        // Soft top/bottom organic fade (never a hard rectangle)
+        const topFade = Math.min(1, Math.max(0, (ny - 0.04) / 0.14));
+        const botFade = Math.min(1, Math.max(0, (0.99 - ny) / 0.14));
+
+        for (let x = 0; x < w; x++) {
+          const nx = x / w;
+          const idx = (y * w + x) * 4;
+          const luma = (d[idx] * 0.299 + d[idx + 1] * 0.587 + d[idx + 2] * 0.114);
+
+          // Left/right organic edge fade
+          const leftFade = Math.min(1, Math.max(0, (nx - 0.04) / 0.16));
+          const rightFade = Math.min(1, Math.max(0, (0.97 - nx) / 0.14));
+
+          // Protect inner torso/face drawstrings (x 0.38..0.72, y 0.24..0.95) from wall-keying
+          const inCoreBody = nx > 0.36 && nx < 0.72 && ny > 0.25 && ny < 0.96;
+
+          // Key out bright wall background (high luma) outside core subject
+          let bgAlpha = 1;
+          if (!inCoreBody && luma > 188) {
+            bgAlpha = Math.max(0, Math.min(1, (226 - luma) / 38));
+          } else if (inCoreBody && luma > 228 && ny < 0.48) {
+            // Key bright sky/wall peeking beside hair/neck
+            bgAlpha = Math.max(0, Math.min(1, (246 - luma) / 18));
+          }
+
+          // Smooth silhouette falloff near outer corners
+          const ex = (nx - 0.54) / 0.48;
+          const ey = (ny - 0.54) / 0.50;
+          const radDist = Math.sqrt(ex * ex + ey * ey);
+          const cornerFade = Math.max(0, Math.min(1, (1.16 - radDist) / 0.28));
+
+          const alpha = topFade * botFade * leftFade * rightFade * bgAlpha * cornerFade;
+          d[idx + 3] = Math.round(d[idx + 3] * alpha);
+        }
+      }
+
+      c.putImageData(img, 0, 0);
     }
 
     fillMask(alpha) {
@@ -366,17 +390,17 @@
       this.lastStir = performance.now();
       const x = nx * this.w;
       const y = ny * this.h;
-      const rad = burst ? 165 : 120;
-      const grad = this.maskCtx.createRadialGradient(x, y, 10, x, y, rad);
-      grad.addColorStop(0, burst ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.52)');
+      const rad = burst ? 160 : 115;
+      const grad = this.maskCtx.createRadialGradient(x, y, 8, x, y, rad);
+      grad.addColorStop(0, burst ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.58)');
       grad.addColorStop(1, 'rgba(255,255,255,0)');
       this.maskCtx.fillStyle = grad;
       this.maskCtx.beginPath();
       this.maskCtx.arc(x, y, rad, 0, Math.PI * 2);
       this.maskCtx.fill();
 
-      if (state.motion && this.ripples.length < 18) {
-        this.ripples.push({ x, y, r: 8, maxR: burst ? 140 : 88, alpha: burst ? 0.35 : 0.22 });
+      if (state.motion && this.ripples.length < 14) {
+        this.ripples.push({ x, y, r: 8, maxR: burst ? 130 : 84, alpha: burst ? 0.34 : 0.22 });
       }
     }
 
@@ -400,27 +424,27 @@
     }
 
     render() {
+      if (!this.inView) return;
       const w = this.w;
       const h = this.h;
-      const bg = state.dark ? '#1A1A1D' : '#DFDFDA';
 
-      // Gently cloud over when untouched so stirring develops the portrait again
-      if (state.motion && performance.now() - this.lastStir > 3200) {
+      if (state.motion && performance.now() - this.lastStir > 3400) {
         this.maskCtx.globalCompositeOperation = 'destination-out';
-        this.maskCtx.fillStyle = 'rgba(0,0,0,0.007)';
+        this.maskCtx.fillStyle = 'rgba(0,0,0,0.006)';
         this.maskCtx.fillRect(0, 0, w, h);
         this.maskCtx.globalCompositeOperation = 'source-over';
       }
 
-      // 1. Base tray background + crisp baseline portrait visibility
-      this.ctx.fillStyle = bg;
-      this.ctx.fillRect(0, 0, w, h);
+      // Clear canvas completely so background remains 100% transparent
+      this.ctx.clearRect(0, 0, w, h);
+
+      // Baseline crisp cutout visibility (no rectangular box behind it)
       this.ctx.save();
-      this.ctx.globalAlpha = 0.42;
+      this.ctx.globalAlpha = 0.56;
       this.ctx.drawImage(this.art, 0, 0);
       this.ctx.restore();
 
-      // 2. Mask full-contrast developed photo onto offscreen buffer, then composite
+      // Developed high-contrast cutout layer
       this.compCtx.clearRect(0, 0, w, h);
       this.compCtx.globalCompositeOperation = 'source-over';
       this.compCtx.drawImage(this.art, 0, 0);
@@ -430,13 +454,13 @@
 
       this.ctx.drawImage(this.comp, 0, 0);
 
-      // 3. Subtle silver-gelatin developer ripples when stirred
+      // Subtle silver-gelatin stir ripples
       if (this.ripples.length) {
         this.ctx.save();
         for (let i = this.ripples.length - 1; i >= 0; i--) {
           const rp = this.ripples[i];
-          rp.r += 2.2;
-          rp.alpha *= 0.94;
+          rp.r += 2.1;
+          rp.alpha *= 0.935;
           if (rp.alpha < 0.015 || rp.r > rp.maxR) {
             this.ripples.splice(i, 1);
             continue;
@@ -444,7 +468,7 @@
           this.ctx.strokeStyle = state.dark
             ? `rgba(245, 223, 178, ${rp.alpha.toFixed(3)})`
             : `rgba(17, 17, 17, ${rp.alpha.toFixed(3)})`;
-          this.ctx.lineWidth = 1.25;
+          this.ctx.lineWidth = 1.15;
           this.ctx.beginPath();
           this.ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
           this.ctx.stroke();
@@ -455,7 +479,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     3. CUSTOM INK CURSOR
+     3. CRISP INK CURSOR (Reduced trail blur)
   -------------------------------------------------------------------------- */
   class InkCursor {
     constructor(canvas) {
@@ -465,9 +489,9 @@
       this.y = -100;
       this.tx = -100;
       this.ty = -100;
-      this.radius = 9;
-      this.targetRadius = 9;
-      this.trail = Array.from({ length: 7 }, () => ({ x: -100, y: -100 }));
+      this.radius = 7;
+      this.targetRadius = 7;
+      this.trail = Array.from({ length: 4 }, () => ({ x: -100, y: -100 }));
       this.visible = false;
 
       if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -496,8 +520,8 @@
           this.trail.forEach((p) => { p.x = this.tx; p.y = this.ty; });
           this.visible = true;
         }
-        const hoverable = e.target.closest('a, button, .w-media');
-        this.targetRadius = hoverable ? 22 : 9;
+        const hoverable = e.target.closest('a, button, .w-media, .road-banner');
+        this.targetRadius = hoverable ? 18 : 7;
       }, { passive: true });
 
       document.addEventListener('mouseleave', () => {
@@ -509,16 +533,16 @@
       if (!this.visible) return;
       this.ctx.clearRect(0, 0, this.w, this.h);
 
-      this.x += (this.tx - this.x) * 0.28;
-      this.y += (this.ty - this.y) * 0.28;
-      this.radius += (this.targetRadius - this.radius) * 0.22;
+      this.x += (this.tx - this.x) * 0.42;
+      this.y += (this.ty - this.y) * 0.42;
+      this.radius += (this.targetRadius - this.radius) * 0.28;
 
       let prevX = this.x;
       let prevY = this.y;
       for (let i = 0; i < this.trail.length; i++) {
         const pt = this.trail[i];
-        pt.x += (prevX - pt.x) * 0.42;
-        pt.y += (prevY - pt.y) * 0.42;
+        pt.x += (prevX - pt.x) * 0.56;
+        pt.y += (prevY - pt.y) * 0.56;
         prevX = pt.x;
         prevY = pt.y;
       }
@@ -526,9 +550,9 @@
       this.ctx.fillStyle = '#FFFFFF';
       for (let i = this.trail.length - 1; i >= 0; i--) {
         const pt = this.trail[i];
-        const r = this.radius * (1 - (i + 1) / (this.trail.length + 2)) * 0.72;
+        const r = this.radius * (1 - (i + 1) / (this.trail.length + 1.5)) * 0.55;
         this.ctx.beginPath();
-        this.ctx.arc(pt.x, pt.y, Math.max(1.5, r), 0, Math.PI * 2);
+        this.ctx.arc(pt.x, pt.y, Math.max(1.2, r), 0, Math.PI * 2);
         this.ctx.fill();
       }
 
@@ -539,8 +563,28 @@
   }
 
   /* --------------------------------------------------------------------------
-     BOOT & PUBLIC API
+     4. VIEWPORT CULLING & RAF LOOP
   -------------------------------------------------------------------------- */
+  function observeVisibility() {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id;
+          if (id === 'top' && state.pools[0]) state.pools[0].inView = entry.isIntersecting;
+          if (id === 'contact' && state.pools[1]) state.pools[1].inView = entry.isIntersecting;
+          if (id === 'portraitTray' && state.tray) state.tray.inView = entry.isIntersecting;
+        }
+      },
+      { rootMargin: '240px 0px' }
+    );
+
+    ['top', 'contact', 'portraitTray'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+  }
+
   function initFluid() {
     const topCanvas = document.getElementById('inkTop');
     const footCanvas = document.getElementById('inkFoot');
@@ -552,20 +596,29 @@
     if (trayCanvas) state.tray = new DevelopingTray(trayCanvas);
     if (cursorCanvas) state.cursor = new InkCursor(cursorCanvas);
 
+    observeVisibility();
+
+    let resizeTimer = 0;
     window.addEventListener('resize', () => {
-      state.pools.forEach((p) => p.resize());
-      if (state.cursor) state.cursor.resize();
-    });
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        state.pools.forEach((p) => p.resize());
+        if (state.cursor) state.cursor.resize();
+      }, 90);
+    }, { passive: true });
 
     let last = performance.now();
     const tick = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+      if (!document.hidden) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
 
-      state.pools.forEach((p) => p.step(dt));
-      if (state.tray) state.tray.render();
-      if (state.cursor) state.cursor.render();
-
+        state.pools.forEach((p) => p.step(dt));
+        if (state.tray) state.tray.render();
+        if (state.cursor) state.cursor.render();
+      } else {
+        last = now;
+      }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -575,7 +628,11 @@
     init: initFluid,
     setDark(isDark) {
       state.dark = !!isDark;
-      if (state.tray) state.tray.drawArtwork();
+      if (state.tray) {
+        state.tray.drawArtwork();
+        state.tray.render();
+      }
+      state.pools.forEach((p) => p.render());
     },
     setMotion(enabled) {
       state.motion = !!enabled;

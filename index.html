@@ -275,10 +275,10 @@
         <div class="ab-stage" id="aboutStage">
           <div class="ab-hello ab-hello-left" aria-hidden="true">HI, I’M</div>
           <figure class="portrait-box">
-            <div class="portrait-tray" id="portraitTray">
-              <canvas id="trayCanvas" aria-label="Interactive silver-gelatin developer monogram tray"></canvas>
+            <div class="portrait-tray portrait-cutout" id="portraitTray">
+              <canvas id="trayCanvas" aria-label="Interactive transparent portrait cutout of Santhosh Kumar"></canvas>
             </div>
-            <figcaption class="portrait-cap">STIR THE TRAY. IT DEVELOPS AGAIN.</figcaption>
+            <figcaption class="portrait-cap">STIR THE PORTRAIT. IT DEVELOPS AGAIN.</figcaption>
           </figure>
           <div class="ab-hello ab-hello-right" aria-hidden="true">SANTHOSH.</div>
         </div>
@@ -339,73 +339,139 @@
     </section>
 
     <!-- =========================================================
-         06. CREDENTIALS — EXPERIENCE, EDUCATION, SKILLS, EXTRAS
+         06. CREDENTIALS — CRISS-CROSS MONOCHROME ROADWAY (2023 – 2027+)
     ========================================================== -->
     <section id="credentials" class="credentials">
       <div class="wrap">
-        <span class="label">CREDENTIALS &amp; DOSSIER</span>
-        <h2 class="cred-heading">EXPERIENCE &amp; EDUCATION</h2>
+        <span class="label">JOURNEY &amp; CREDENTIALS</span>
+        <h2 class="cred-heading">THE ROAD<br />2023 — 2027 →</h2>
+        <p class="road-intro">
+          Education, achievements, leadership, and full-stack experience traced along a transparent black-and-white criss-cross roadway — continuing into 2027 and beyond.
+        </p>
 
-        <!-- 01. PROFESSIONAL EXPERIENCE -->
-        <div class="cred-block">
-          <div class="cred-block-head">
-            <span class="cred-index">01 / PROFESSIONAL EXPERIENCE</span>
+        <!-- CRISS-CROSS ROADWAY TIMELINE -->
+        <div class="roadway-stage" id="roadwayStage">
+          <svg class="roadway-svg" id="roadwaySvg" aria-hidden="true" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="roadFadeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="white" stop-opacity="1" />
+                <stop offset="72%" stop-color="white" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="white" stop-opacity="0" />
+              </linearGradient>
+              <mask id="roadFadeMask">
+                <rect id="roadFadeRect" x="0" y="0" width="100%" height="100%" fill="url(#roadFadeGrad)" />
+              </mask>
+            </defs>
+            <path id="roadAsphalt" class="road-asphalt" d="" />
+            <path id="roadEdges" class="road-edges" d="" />
+            <path id="roadDashes" class="road-dashes" d="" />
+            <path id="roadProgress" class="road-progress" d="" />
+            <path id="roadFuture" class="road-future" d="" mask="url(#roadFadeMask)" />
+          </svg>
+
+          <div class="road-stops" id="roadStops">
+            <!-- 2023 - 2024: EDUCATION (LEFT) -->
+            <article class="road-stop is-left" data-year="2023">
+              <div class="road-node" aria-hidden="true"><span>2023</span></div>
+              <div class="road-banner">
+                <div class="banner-top">
+                  <span class="banner-year">2023 – 2024</span>
+                  <span class="banner-tag">EDUCATION · MILE 01</span>
+                </div>
+                <h3>Grade: 12 — Computer Science</h3>
+                <p class="banner-sub">St. Little Flower Matriculation Higher Secondary School, Tiruchirappalli</p>
+                <div class="banner-meta">
+                  <span>06/2023 – 05/2024</span>
+                  <span>Percentage: 76%</span>
+                  <span>Stream: Computer Science</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- 2024 - 2027: EDUCATION (RIGHT) -->
+            <article class="road-stop is-right" data-year="2024">
+              <div class="road-node" aria-hidden="true"><span>2024</span></div>
+              <div class="road-banner">
+                <div class="banner-top">
+                  <span class="banner-year">2024 – 2027</span>
+                  <span class="banner-tag">EDUCATION · MILE 02</span>
+                </div>
+                <h3>B. Sc. Computer Science</h3>
+                <p class="banner-sub">St. Joseph’s College (Autonomous), Tiruchirappalli</p>
+                <div class="banner-meta">
+                  <span>06/2024 – 05/2027</span>
+                  <span>CGPA: 7.36 / 10</span>
+                </div>
+                <p class="banner-note">
+                  <strong>Relevant Coursework:</strong> Python, Java, DBMS, Web Application Development
+                </p>
+              </div>
+            </article>
+
+            <!-- 2024 - 2026: ACHIEVEMENTS & LEADERSHIP (LEFT) -->
+            <article class="road-stop is-left" data-year="2025">
+              <div class="road-node" aria-hidden="true"><span>2025</span></div>
+              <div class="road-banner">
+                <div class="banner-top">
+                  <span class="banner-year">2024 – 2026</span>
+                  <span class="banner-tag">ACHIEVEMENTS &amp; LEADERSHIP · MILE 03</span>
+                </div>
+                <h3>Full-Stack Builds, Team Leadership &amp; Seminars</h3>
+                <ul class="banner-list">
+                  <li><strong>Project Team Member</strong> – Full Stack Development Projects</li>
+                  <li><strong>Seminar Participant</strong> – Attended technical workshops and seminars related to programming, web development, or emerging technologies.</li>
+                  <li>Completed relevant online courses/certifications in programming and web development.</li>
+                  <li>Successfully developed and deployed <strong>Movie-Mate &amp; ResumeForge</strong> as a full-stack project.</li>
+                  <li>Gained practical experience in React, Python, MySQL, PostgreSQL, Git, GitHub, and Render through project development.</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- 06/2026 - 08/2026: EXPERIENCE & CERTIFICATION (RIGHT) -->
+            <article class="road-stop is-right" data-year="2026">
+              <div class="road-node" aria-hidden="true"><span>2026</span></div>
+              <div class="road-banner">
+                <div class="banner-top">
+                  <span class="banner-year">06/2026 – 08/2026</span>
+                  <span class="banner-tag">EXPERIENCE &amp; CERTIFICATION · MILE 04</span>
+                </div>
+                <h3>Orvionar Tech — Full-Stack Development Intern</h3>
+                <p class="banner-sub">Full Stack Development Certification (Internship) — Orvionar Tech | 2026</p>
+                <ul class="banner-list">
+                  <li>Gained hands-on experience in <strong>Full Stack Development</strong> using HTML, CSS, JavaScript, React, Python and MySQL.</li>
+                  <li>Developed <strong>Movie-Mate</strong>, a full-stack web application for Movie rating &amp; review writing web application.</li>
+                  <li>Worked on Frontend development, Backend integration, database management, ReactJS and REST API implementation.</li>
+                  <li>Used <strong>Git &amp; GitHub</strong> for version control, source-code management, and project repositories.</li>
+                  <li>Deployed the project using <strong>Render &amp; Vercel</strong>, gaining practical experience in cloud-based application deployment.</li>
+                  <li>Applied debugging, testing, and problem-solving techniques throughout the development process.</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- 2027+: CONTINUING JOURNEY (CENTER HORIZON) -->
+            <article class="road-stop is-horizon" data-year="2027">
+              <div class="road-node is-beacon" aria-hidden="true"><span>2027→</span></div>
+              <div class="road-banner banner-horizon">
+                <div class="banner-top">
+                  <span class="banner-year">2027 &amp; BEYOND</span>
+                  <span class="banner-tag">
+                    <i class="pulse-dot" aria-hidden="true"></i>
+                    JOURNEY CONTINUES
+                  </span>
+                </div>
+                <h3>B. Sc. Graduation (05/2027) → Full-Stack Developer</h3>
+                <p class="banner-sub">
+                  Continuing forward from St. Joseph’s College (Autonomous), Tiruchirappalli — ready for Full-Stack Developer roles across <strong>Live / Remote / Hybrid</strong> environments in <strong>Trichy &amp; Chennai</strong>.
+                </p>
+              </div>
+            </article>
           </div>
-
-          <article class="cred-row">
-            <div class="cred-left">
-              <h3>Orvionar Tech</h3>
-              <p class="cred-sub">Full-Stack Development Intern</p>
-              <span class="cred-date">06/2026 – 08/2026</span>
-            </div>
-            <div class="cred-right">
-              <ul class="cred-bullets">
-                <li>Gained hands-on experience in <strong>Full Stack Development</strong> using HTML, CSS, JavaScript, React, Python and MySQL.</li>
-                <li>Developed <strong>Movie-Mate</strong>, a full-stack web application for Movie rating &amp; review writing web application.</li>
-                <li>Worked on Frontend development, Backend integration, database management, ReactJS and REST API implementation.</li>
-                <li>Used <strong>Git &amp; GitHub</strong> for version control, source-code management, and project repositories.</li>
-                <li>Deployed the project using <strong>Render &amp; Vercel</strong>, gaining practical experience in cloud-based application deployment.</li>
-                <li>Applied debugging, testing, and problem-solving techniques throughout the development process.</li>
-              </ul>
-            </div>
-          </article>
         </div>
 
-        <!-- 02. EDUCATION -->
+        <!-- CORE COMPETENCIES INDEX -->
         <div class="cred-block">
           <div class="cred-block-head">
-            <span class="cred-index">02 / EDUCATION</span>
-          </div>
-
-          <article class="cred-row">
-            <div class="cred-left">
-              <h3>B. Sc. Computer Science</h3>
-              <p class="cred-sub">St. Joseph’s College (Autonomous), Tiruchirappalli</p>
-              <span class="cred-date">06/2024 – 05/2027</span>
-            </div>
-            <div class="cred-right">
-              <p class="cred-metric"><strong>CGPA:</strong> 7.36 / 10</p>
-              <p class="cred-note"><strong>Relevant Coursework:</strong> Python, Java, DBMS, Web Application Development</p>
-            </div>
-          </article>
-
-          <article class="cred-row">
-            <div class="cred-left">
-              <h3>Grade: 12</h3>
-              <p class="cred-sub">St. Little Flower Matriculation Higher Secondary School, Tiruchirappalli</p>
-              <span class="cred-date">06/2023 – 05/2024</span>
-            </div>
-            <div class="cred-right">
-              <p class="cred-metric"><strong>Percentage:</strong> 76%</p>
-              <p class="cred-note"><strong>Stream:</strong> Computer Science</p>
-            </div>
-          </article>
-        </div>
-
-        <!-- 03. CORE COMPETENCIES -->
-        <div class="cred-block">
-          <div class="cred-block-head">
-            <span class="cred-index">03 / CORE COMPETENCIES</span>
+            <span class="cred-index">CORE COMPETENCIES</span>
           </div>
 
           <div class="comp-grid">
@@ -432,37 +498,6 @@
             <div class="comp-row">
               <span class="comp-k">PROFESSIONAL</span>
               <span class="comp-v">Problem Solving, Communication, Teamwork, Adaptability, Time Management</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 04. CERTIFICATIONS, LEADERSHIP & ACHIEVEMENTS -->
-        <div class="cred-block">
-          <div class="cred-block-head">
-            <span class="cred-index">04 / CERTIFICATIONS, LEADERSHIP &amp; ACHIEVEMENTS</span>
-          </div>
-
-          <div class="extras-grid">
-            <div class="extra-col">
-              <h4>CERTIFICATIONS &amp; TRAINING</h4>
-              <p class="extra-item">
-                <strong>Full Stack Development Certification (Internship)</strong> — Orvionar Tech | 2026
-              </p>
-
-              <h4>LEADERSHIP, POSITIONS &amp; ACTIVITIES</h4>
-              <ul class="cred-bullets">
-                <li><strong>Project Team Member</strong> – Full Stack Development Projects</li>
-                <li><strong>Seminar Participant</strong> – Attended technical workshops and seminars related to programming, web development, or emerging technologies.</li>
-              </ul>
-            </div>
-
-            <div class="extra-col">
-              <h4>ACHIEVEMENTS</h4>
-              <ul class="cred-bullets">
-                <li>Completed relevant online courses/certifications in programming and web development.</li>
-                <li>Successfully developed and deployed <strong>Movie-Mate &amp; ResumeForge</strong> as a full-stack project.</li>
-                <li>Gained practical experience in React, Python, MySQL, PostgreSQL, Git, GitHub, and Render through project development.</li>
-              </ul>
             </div>
           </div>
         </div>

@@ -181,6 +181,8 @@
     }
   }
 
+  const resumeModal = document.getElementById('resumeModal');
+
   window.addEventListener(
     'wheel',
     (e) => {
@@ -188,6 +190,7 @@
         e.preventDefault();
         return;
       }
+      if (resumeModal && !resumeModal.hidden) return;
       if (!motionEnabled || e.ctrlKey) return;
       e.preventDefault();
       if (!isAnimatingScroll) {
@@ -203,6 +206,7 @@
   // Smooth keyboard scrolling (ArrowUp / ArrowDown / PageUp / PageDown / Space)
   window.addEventListener('keydown', (e) => {
     if (!motionEnabled || docEl.classList.contains('is-preloading')) return;
+    if (resumeModal && !resumeModal.hidden) return;
     if (e.target.closest('input, textarea, select, [tabindex="0"]')) return;
     let delta = 0;
     if (e.key === 'ArrowDown') delta = 120;
@@ -844,7 +848,58 @@
   });
 
   /* --------------------------------------------------------------------------
-     12. SMOOTH SECTION REVEALS & BOOT FLUID SIMULATIONS
+     12. IN-PAGE FLOATING & SHAKING RESUME VIEWER
+  -------------------------------------------------------------------------- */
+  const resPaper = document.getElementById('resPaper');
+  const resPhotoCard = document.querySelector('#resAside .res-photo-card');
+  const resClose = document.getElementById('resClose');
+  const resBackdrop = document.getElementById('resBackdrop');
+  const resViewport = document.getElementById('resViewport');
+
+  function triggerResumeShake() {
+    if (!motionEnabled) return;
+    [resPaper, resPhotoCard].forEach((el) => {
+      if (!el) return;
+      el.classList.remove('is-shaking');
+      void el.offsetWidth;
+      el.classList.add('is-shaking');
+    });
+  }
+
+  function openResumeModal(e) {
+    if (!resumeModal) return;
+    if (e) e.preventDefault();
+    resumeModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (resViewport) resViewport.scrollTop = 0;
+    triggerResumeShake();
+    if (resClose) resClose.focus();
+  }
+
+  function closeResumeModal() {
+    if (!resumeModal) return;
+    resumeModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.js-open-resume').forEach((trigger) => {
+    trigger.addEventListener('click', openResumeModal);
+  });
+
+  if (resPhotoCard) {
+    resPhotoCard.addEventListener('pointerenter', triggerResumeShake);
+    resPhotoCard.addEventListener('click', triggerResumeShake);
+  }
+  if (resClose) resClose.addEventListener('click', closeResumeModal);
+  if (resBackdrop) resBackdrop.addEventListener('click', closeResumeModal);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && resumeModal && !resumeModal.hidden) {
+      closeResumeModal();
+    }
+  });
+
+  /* --------------------------------------------------------------------------
+     13. SMOOTH SECTION REVEALS & BOOT FLUID SIMULATIONS
   -------------------------------------------------------------------------- */
   const revealTargets = document.querySelectorAll('.ab-lead, .ab-side, .comp-row, .jrn-shell');
   if ('IntersectionObserver' in window && revealTargets.length) {

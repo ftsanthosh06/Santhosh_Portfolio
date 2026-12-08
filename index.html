@@ -251,8 +251,8 @@
               <a class="pill" href="https://github.com/ftsanthosh06" target="_blank" rel="noopener noreferrer">
                 <span class="pill-txt">GITHUB ↗</span>
               </a>
-              <a class="pill" href="Santhosh_Kumar_Resume.pdf" target="_blank" rel="noopener noreferrer">
-                <span class="pill-txt">RESUME PDF ↓</span>
+              <a class="pill js-open-resume" href="Santhosh_Kumar_Resume.pdf" role="button">
+                <span class="pill-txt">VIEW RESUME ↗</span>
               </a>
             </div>
           </div>
@@ -296,7 +296,7 @@
         <header class="jrn-head">
           <div class="jrn-head-left">
             <h2 id="journey-heading" class="jrn-heading">Journey</h2>
-            <a class="jrn-all" href="Santhosh_Kumar_Resume.pdf" target="_blank" rel="noopener noreferrer">
+            <a class="jrn-all js-open-resume" href="Santhosh_Kumar_Resume.pdf" role="button">
               View full resume <span class="jrn-arrow" aria-hidden="true">→</span>
             </a>
           </div>
@@ -463,6 +463,146 @@
       </div>
     </footer>
   </main>
+
+  <!-- =========================================================
+       IN-PAGE FLOATING & SHAKING RESUME VIEWER WITH PHOTO ASIDE
+  ========================================================== -->
+  <div class="res-modal" id="resumeModal" role="dialog" aria-modal="true" aria-labelledby="resModalTitle" hidden>
+    <div class="res-backdrop" id="resBackdrop"></div>
+    <div class="res-viewport" id="resViewport">
+      <div class="res-topbar">
+        <span class="res-topbar-label">DOSSIER // FULL RESUME</span>
+        <div class="res-topbar-actions">
+          <a class="pill-sm" href="Santhosh_Kumar_Resume.pdf" download="Santhosh_Kumar_Resume.pdf">DOWNLOAD PDF ↓</a>
+          <button class="pill-sm" id="resClose" type="button">CLOSE ✕</button>
+        </div>
+      </div>
+
+      <div class="res-stage" id="resStage">
+        <!-- Left: Floating & Shaking Theme-Matched Resume Document -->
+        <article class="res-paper" id="resPaper">
+          <header class="res-head">
+            <h2 id="resModalTitle">SANTHOSH KUMAR</h2>
+            <p class="res-target">TARGET ROLE: FULL-STACK DEVELOPER</p>
+            <p class="res-contact-line">
+              ft.santhosh06@gmail.com | +91 93455 42791 | Trichy, Tamil Nadu<br />
+              <a href="https://www.linkedin.com/in/santhosh-kumar-24589b335" target="_blank" rel="noopener noreferrer">LinkedIn</a> |
+              <a href="https://github.com/ftsanthosh06" target="_blank" rel="noopener noreferrer">GitHub</a> |
+              <a href="https://personal-portfolio-etre.onrender.com" target="_blank" rel="noopener noreferrer">personal-portfolio-etre.onrender.com</a>
+            </p>
+          </header>
+
+          <section class="res-sec">
+            <h3>PROFESSIONAL SUMMARY</h3>
+            <p>
+              Motivated and detail-oriented <strong>III B. Sc. Computer Science</strong> student with hands-on experience in Full Stack Development through internship training and academic projects. Skilled in <strong>HTML, CSS, JavaScript, React JS, MySQL, PostgreSQL</strong> with a strong foundation in programming, database management, and web application development. Experienced in developing projects — <strong>“Movie-Mate”</strong> &amp; <strong>“ResumeForge”</strong>. A quick learner with strong problem-solving abilities, seeking opportunities to apply technical skills, gain industry experience, and contribute effectively to a professional software development environment.
+            </p>
+          </section>
+
+          <section class="res-sec">
+            <h3>CORE COMPETENCIES</h3>
+            <ul class="res-kv">
+              <li><strong>Full-Stack Development:</strong> HTML, CSS, JavaScript, REACT</li>
+              <li><strong>Programming:</strong> Python, OOP, Problem Solving</li>
+              <li><strong>Database:</strong> MySQL, PostgreSQL</li>
+              <li><strong>Tools:</strong> Git, GitHub, VS Code</li>
+              <li><strong>Deployment:</strong> Render, Vercel</li>
+              <li><strong>Professional:</strong> Problem Solving, Communication, Teamwork, Adaptability, Time Management</li>
+            </ul>
+          </section>
+
+          <section class="res-sec">
+            <h3>EDUCATION</h3>
+            <div class="res-edu-row">
+              <div>
+                <strong>B. Sc. Computer Science</strong> — St. Joseph’s College (Autonomous), Tiruchirappalli
+                <div class="res-muted">CGPA: 7.36/10 | Relevant Coursework: Python, Java, DBMS, Web Application Development</div>
+              </div>
+              <span class="res-date">06/2024 – 05/2027</span>
+            </div>
+            <div class="res-edu-row">
+              <div>
+                <strong>Grade: 12</strong> — St. Little Flower Matriculation Higher Secondary School, Tiruchirappalli
+                <div class="res-muted">Percentage: 76% | Stream: Computer Science</div>
+              </div>
+              <span class="res-date">06/2023 – 05/2024</span>
+            </div>
+          </section>
+
+          <section class="res-sec">
+            <h3>PROFESSIONAL EXPERIENCE</h3>
+            <div class="res-exp-head">
+              <strong>Orvionar Tech | Full-Stack Development Intern</strong>
+              <span class="res-date">06/2026 – 08/2026</span>
+            </div>
+            <ul class="res-bullets">
+              <li>Gained hands-on experience in <strong>Full Stack Development</strong> using HTML, CSS, JavaScript, React, Python and MySQL.</li>
+              <li>Developed <strong>Movie-Mate</strong>, a full-stack web application for Movie rating &amp; review writing web application.</li>
+              <li>Worked on Frontend development, Backend integration, database management, ReactJS and REST API implementation.</li>
+              <li>Used <strong>Git &amp; GitHub</strong> for version control, source-code management, and project repositories.</li>
+              <li>Deployed the project using <strong>Render &amp; Vercel</strong>, gaining practical experience in cloud-based application deployment.</li>
+              <li>Applied debugging, testing, and problem-solving techniques throughout the development process.</li>
+            </ul>
+          </section>
+
+          <section class="res-sec">
+            <h3>SELECTED PROJECTS</h3>
+            <div class="res-proj">
+              <strong>[Project 1] — Movie-Mate</strong>
+              <p><em>Objective:</em> To develop a user-friendly platform where users can explore movies, submit ratings and reviews, and discover movies based on community feedback.</p>
+              <ul class="res-bullets">
+                <li>Enables users to write reviews, and provide ratings based on their viewing experience.</li>
+                <li>Calculates average movie ratings and supports search and filtering for easier movie discovery.</li>
+                <li>Provides recommendations based on ratings and user preferences to help users discover relevant movies.</li>
+              </ul>
+            </div>
+            <div class="res-proj">
+              <strong>[Project 2] — ResumeForge</strong>
+              <p><em>Objective:</em> ResumeForge is a full-stack web application that helps students and freshers build professional resumes and tailor them to specific job descriptions. It generates a clean PDF and gives a transparent match score showing which skills align with a role and which are missing. Built with — Flask, PostgreSQL (Neon), JavaScript, ReportLab, TF-IDF.</p>
+              <ul class="res-bullets">
+                <li>Creates and saves multiple resume versions, so users can tailor each one for a different role.</li>
+                <li>Provides a live preview and downloadable PDF of the resume.</li>
+                <li>Compares a resume with a pasted job description, showing a match score, matched and missing skills, and improvement suggestions.</li>
+                <li>Stores user accounts and resume data in a relational database, with secure password hashing.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="res-sec">
+            <h3>CERTIFICATIONS, LEADERSHIP &amp; ACHIEVEMENTS</h3>
+            <ul class="res-bullets">
+              <li><strong>Certification:</strong> Full Stack Development Certification (Internship) — Orvionar Tech | 2026</li>
+              <li><strong>Leadership &amp; Activities:</strong> Project Team Member (Full Stack Development Projects); Seminar Participant (Programming, Web Development &amp; Emerging Technologies)</li>
+              <li><strong>Achievements:</strong> Completed online programming &amp; web development certifications; built &amp; deployed Movie-Mate &amp; ResumeForge using React, Python, MySQL, PostgreSQL, Git, GitHub, and Render.</li>
+            </ul>
+          </section>
+
+          <section class="res-sec">
+            <h3>ADDITIONAL INFORMATION</h3>
+            <ul class="res-kv">
+              <li><strong>Languages:</strong> English, Tamil</li>
+              <li><strong>Work Preference:</strong> Live / Remote / Hybrid</li>
+              <li><strong>Work Locations:</strong> Trichy, Chennai</li>
+            </ul>
+          </section>
+        </article>
+
+        <!-- Right: Photo Aside of the Resume (also floating & shaking) -->
+        <aside class="res-aside" id="resAside">
+          <div class="res-photo-card">
+            <div class="res-photo-frame">
+              <img src="santhosh-portrait.jpg" alt="Santhosh Kumar portrait" />
+            </div>
+            <div class="res-aside-meta">
+              <span class="res-aside-name">SANTHOSH KUMAR</span>
+              <span class="res-aside-role">FULL-STACK DEVELOPER</span>
+              <span class="res-aside-loc">TRICHY · CHENNAI</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
 
   <script src="fluid.js"></script>
   <script src="main.js"></script>

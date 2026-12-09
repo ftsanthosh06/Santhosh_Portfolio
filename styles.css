@@ -211,6 +211,21 @@ html.is-preloading .pool-hero .over {
   transform: translate3d(0, 0, 0);
 }
 
+/* Ambient Gradient Water Splash Layer Across All Sections */
+.water-aura {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+}
+
+main {
+  position: relative;
+  z-index: 2;
+}
+
 /* ==========================================================================
    CUSTOM INK CURSOR
    ========================================================================== */
@@ -465,6 +480,7 @@ html.dark .tgl-knob {
    ========================================================================== */
 .pool {
   position: relative;
+  z-index: 3;
   min-height: 100svh;
   width: 100%;
   overflow: hidden;
@@ -664,7 +680,7 @@ html.dark .tgl-knob {
 .intro {
   position: relative;
   height: 185vh;
-  background: var(--bg);
+  background: transparent;
 }
 
 .intro-sticky {
@@ -731,7 +747,7 @@ html.dark .tgl-knob {
   position: relative;
   height: 360vh;
   overflow: clip;
-  background: var(--bg);
+  background: transparent;
 }
 
 .mp-sticky-head {
@@ -965,7 +981,7 @@ html.dark .mp-card {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   padding: clamp(22px, 3.6vh, 36px) 0;
-  background: var(--bg);
+  background: transparent;
 }
 
 .band-track {
@@ -1185,7 +1201,7 @@ html.dark .ab-hello {
    ========================================================================== */
 .journey-works {
   padding: 0 0 var(--sec);
-  background: var(--bg);
+  background: transparent;
 }
 
 .jrn-shell {

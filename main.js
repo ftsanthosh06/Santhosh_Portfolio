@@ -891,7 +891,7 @@
     if (resViewport) resViewport.scrollTop = 0;
 
     if (window.PortfolioFluid && window.PortfolioFluid.syncResumePhoto) {
-      window.PortfolioFluid.syncResumePhoto();
+      window.PortfolioFluid.syncResumePhoto(true);
     }
 
     // Smoothly emerge from the fog, then vanish the fog completely
@@ -913,6 +913,9 @@
     clearTimeout(closeHideTimer);
     resumeModal.classList.remove('is-open', 'is-fog-cleared');
     document.body.style.overflow = '';
+    if (window.PortfolioFluid && window.PortfolioFluid.syncResumePhoto) {
+      window.PortfolioFluid.syncResumePhoto(false);
+    }
     closeHideTimer = setTimeout(() => {
       if (!resumeModal.classList.contains('is-open')) {
         resumeModal.hidden = true;

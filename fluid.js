@@ -10,6 +10,8 @@
     motion: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     pools: [],
     tray: null,
+    resTray: null,
+    aura: null,
     cursor: null
   };
 
@@ -160,9 +162,9 @@
         this.pointer.x = p.x;
         this.pointer.y = p.y;
 
-        if (dist > 0.004) {
-          this.disturb(p.x, p.y, 0.028, Math.min(1.1, 0.28 + dist * 12));
-          if (dist > 0.022 && this.rings.length < 16) {
+        if (dist > 0.002) {
+          this.disturb(p.x, p.y, 0.032, Math.min(1.15, 0.22 + dist * 13));
+          if (dist > 0.011 && this.rings.length < 18) {
             this.spawnSplash(p.x, p.y, false);
           }
         }
@@ -259,17 +261,26 @@
 
       const waveRgb = dark ? '245, 223, 178' : '17, 17, 17';
 
-      // Expanding concentric water splash rings
+      // Expanding concentric gradient water splash blooms & rings
       for (let i = this.rings.length - 1; i >= 0; i--) {
         const rg = this.rings[i];
         rg.r += rg.speed;
-        rg.alpha *= 0.955;
-        if (rg.alpha < 0.015 || rg.r > rg.maxR) {
+        rg.alpha *= 0.958;
+        if (rg.alpha < 0.012 || rg.r > rg.maxR) {
           this.rings.splice(i, 1);
           continue;
         }
-        this.ctx.strokeStyle = `rgba(${waveRgb}, ${rg.alpha.toFixed(3)})`;
-        this.ctx.lineWidth = 1.1;
+        const grad = this.ctx.createRadialGradient(rg.x, rg.y, Math.max(1, rg.r * 0.25), rg.x, rg.y, rg.r);
+        grad.addColorStop(0, `rgba(${waveRgb}, 0)`);
+        grad.addColorStop(0.68, `rgba(${waveRgb}, ${(rg.alpha * 0.22).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${waveRgb}, 0)`);
+        this.ctx.fillStyle = grad;
+        this.ctx.beginPath();
+        this.ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        this.ctx.strokeStyle = `rgba(${waveRgb}, ${(rg.alpha * 0.85).toFixed(3)})`;
+        this.ctx.lineWidth = 1.05;
         this.ctx.beginPath();
         this.ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
         this.ctx.stroke();
@@ -308,22 +319,26 @@
   }
 
   /* --------------------------------------------------------------------------
-     2. TRANSPARENT PORTRAIT CUTOUT WITH DEVELOPING RIPPLES (#about)
-     Removes the sunlit wall & rectangular borders into true alpha transparency.
+     2. TRANSPARENT PORTRAIT CUTOUT WITH DEVELOPING RIPPLES / MIST REMOVAL
+     Used by #about (#trayCanvas) and #resumeModal (#resPhotoCanvas).
   -------------------------------------------------------------------------- */
   class DevelopingTray {
-    constructor(canvas) {
+    constructor(canvas, options = {}) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d', { alpha: true });
       this.w = 600;
       this.h = 750;
       this.canvas.width = this.w;
       this.canvas.height = this.h;
-      this.inView = true;
+      this.withMist = !!options.withMist;
+      this.sharedFrom = options.sharedFrom || null;
+      this.inView = !this.withMist;
 
-      this.art = document.createElement('canvas');
-      this.art.width = this.w;
-      this.art.height = this.h;
+      if (!this.sharedFrom) {
+        this.art = document.createElement('canvas');
+        this.art.width = this.w;
+        this.art.height = this.h;
+      }
 
       this.mask = document.createElement('canvas');
       this.mask.width = this.w;
@@ -335,23 +350,43 @@
       this.comp.height = this.h;
       this.compCtx = this.comp.getContext('2d');
 
+      if (this.withMist) {
+        this.mistComp = document.createElement('canvas');
+        this.mistComp.width = this.w;
+        this.mistComp.height = this.h;
+        this.mistCtx = this.mistComp.getContext('2d');
+      }
+
       this.ripples = [];
       this.lastStir = performance.now();
-      this.photo = new Image();
-      this.photoLoaded = false;
 
-      this.photo.onload = () => {
-        this.photoLoaded = true;
+      if (!this.sharedFrom) {
+        this.photo = new Image();
+        this.photoLoaded = false;
+
+        this.photo.onload = () => {
+          this.photoLoaded = true;
+          this.drawArtwork();
+          this.render();
+          if (state.resTray) state.resTray.render();
+        };
+        this.photo.src = 'santhosh-portrait.jpg';
         this.drawArtwork();
-        this.render();
-        syncResumeCanvas();
-      };
-      this.photo.src = 'santhosh-portrait.jpg';
+      }
 
-      this.drawArtwork();
-      this.fillMask(0.95);
+      this.fillMask(this.withMist ? 0.22 : 0.95);
       this.bindEvents();
-      this.render();
+      if (this.inView) this.render();
+    }
+
+    getArt() {
+      return this.sharedFrom ? this.sharedFrom.art : this.art;
+    }
+
+    resetMist() {
+      this.fillMask(this.withMist ? 0.22 : 0.95);
+      this.ripples.length = 0;
+      this.lastStir = performance.now();
     }
 
     drawArtwork() {
@@ -474,12 +509,14 @@
 
     render() {
       if (!this.inView) return;
+      const art = this.getArt();
+      if (!art) return;
       const w = this.w;
       const h = this.h;
 
-      if (state.motion && performance.now() - this.lastStir > 3400) {
+      if (state.motion && performance.now() - this.lastStir > (this.withMist ? 4800 : 3400)) {
         this.maskCtx.globalCompositeOperation = 'destination-out';
-        this.maskCtx.fillStyle = 'rgba(0,0,0,0.006)';
+        this.maskCtx.fillStyle = this.withMist ? 'rgba(0,0,0,0.004)' : 'rgba(0,0,0,0.006)';
         this.maskCtx.fillRect(0, 0, w, h);
         this.maskCtx.globalCompositeOperation = 'source-over';
       }
@@ -489,19 +526,34 @@
 
       // Baseline crisp cutout visibility (no rectangular box behind it)
       this.ctx.save();
-      this.ctx.globalAlpha = 0.56;
-      this.ctx.drawImage(this.art, 0, 0);
+      this.ctx.globalAlpha = this.withMist ? 0.52 : 0.56;
+      this.ctx.drawImage(art, 0, 0);
       this.ctx.restore();
 
       // Developed high-contrast cutout layer
       this.compCtx.clearRect(0, 0, w, h);
       this.compCtx.globalCompositeOperation = 'source-over';
-      this.compCtx.drawImage(this.art, 0, 0);
+      this.compCtx.drawImage(art, 0, 0);
       this.compCtx.globalCompositeOperation = 'destination-in';
       this.compCtx.drawImage(this.mask, 0, 0);
       this.compCtx.globalCompositeOperation = 'source-over';
 
       this.ctx.drawImage(this.comp, 0, 0);
+
+      // Silhouette-hugging mist layer cleared interactively by cursor movement (#resumeModal)
+      if (this.withMist && this.mistCtx) {
+        const mc = this.mistCtx;
+        mc.clearRect(0, 0, w, h);
+        mc.globalCompositeOperation = 'source-over';
+        mc.fillStyle = state.dark ? 'rgba(20, 20, 24, 0.62)' : 'rgba(233, 233, 230, 0.66)';
+        mc.fillRect(0, 0, w, h);
+        mc.globalCompositeOperation = 'destination-out';
+        mc.drawImage(this.mask, 0, 0);
+        mc.globalCompositeOperation = 'destination-in';
+        mc.drawImage(art, 0, 0);
+        mc.globalCompositeOperation = 'source-over';
+        this.ctx.drawImage(this.mistComp, 0, 0);
+      }
 
       // Subtle silver-gelatin stir ripples
       if (this.ripples.length) {
@@ -524,6 +576,121 @@
         }
         this.ctx.restore();
       }
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     2b. GRADIENT CURSOR WATER SPLASHES ACROSS ALL SECTIONS
+     Subtle radial splash gradients & concentric waves following cursor glide.
+  -------------------------------------------------------------------------- */
+  class WaterAura {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d', { alpha: true });
+      this.splashes = [];
+      this.lastX = -1;
+      this.lastY = -1;
+      this.lastSpawn = 0;
+      this.hasDrawn = false;
+      this.resize();
+      this.bindEvents();
+    }
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.w = window.innerWidth;
+      this.h = window.innerHeight;
+      this.canvas.width = Math.floor(this.w * dpr);
+      this.canvas.height = Math.floor(this.h * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    spawn(x, y, strength = 1, burst = false) {
+      if (!state.motion) return;
+      if (this.splashes.length > 28) this.splashes.shift();
+      this.splashes.push({
+        x,
+        y,
+        r: burst ? 12 : 8,
+        maxR: (burst ? 145 : 74) * (0.75 + strength * 0.45),
+        alpha: burst ? 0.34 : Math.min(0.24, 0.1 + strength * 0.1),
+        speed: burst ? 2.4 : 1.2 + strength * 0.55,
+        burst
+      });
+    }
+
+    bindEvents() {
+      const onMove = (e) => {
+        if (e.pointerType === 'touch') return;
+        const x = e.clientX;
+        const y = e.clientY;
+        if (this.lastX < 0) {
+          this.lastX = x;
+          this.lastY = y;
+          return;
+        }
+        const dist = Math.hypot(x - this.lastX, y - this.lastY);
+        const now = performance.now();
+        if (dist > 14 && now - this.lastSpawn > 36) {
+          this.lastSpawn = now;
+          this.lastX = x;
+          this.lastY = y;
+          this.spawn(x, y, Math.min(1.4, dist / 38), false);
+        }
+      };
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('mousemove', onMove, { passive: true });
+      window.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        this.spawn(e.clientX, e.clientY, 1.35, true);
+        this.spawn(e.clientX, e.clientY, 0.85, false);
+      }, { passive: true });
+    }
+
+    render() {
+      if (!this.splashes.length) {
+        if (this.hasDrawn) {
+          this.ctx.clearRect(0, 0, this.w, this.h);
+          this.hasDrawn = false;
+        }
+        return;
+      }
+
+      this.ctx.clearRect(0, 0, this.w, this.h);
+      const dark = state.dark;
+      const tonePrimary = dark ? '245, 223, 178' : '17, 17, 17';
+      const toneAccent = dark ? '212, 132, 94' : '140, 74, 50';
+
+      for (let i = this.splashes.length - 1; i >= 0; i--) {
+        const sp = this.splashes[i];
+        sp.r += sp.speed;
+        sp.speed *= 0.985;
+        sp.alpha *= sp.burst ? 0.96 : 0.952;
+        if (sp.alpha < 0.008 || sp.r > sp.maxR) {
+          this.splashes.splice(i, 1);
+          continue;
+        }
+
+        // Gradual radial water splash wash
+        const grad = this.ctx.createRadialGradient(sp.x, sp.y, Math.max(1, sp.r * 0.12), sp.x, sp.y, sp.r);
+        grad.addColorStop(0, `rgba(${toneAccent}, ${(sp.alpha * 0.24).toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(${tonePrimary}, ${(sp.alpha * 0.28).toFixed(3)})`);
+        grad.addColorStop(0.84, `rgba(${tonePrimary}, ${(sp.alpha * 0.14).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${tonePrimary}, 0)`);
+
+        this.ctx.fillStyle = grad;
+        this.ctx.beginPath();
+        this.ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        // Delicate outer water wave crest
+        this.ctx.strokeStyle = `rgba(${tonePrimary}, ${(sp.alpha * 0.65).toFixed(3)})`;
+        this.ctx.lineWidth = sp.burst ? 1.1 : 0.85;
+        this.ctx.beginPath();
+        this.ctx.arc(sp.x, sp.y, sp.r * 0.88, 0, Math.PI * 2);
+        this.ctx.stroke();
+      }
+      this.hasDrawn = true;
     }
   }
 
@@ -663,11 +830,15 @@
     const topCanvas = document.getElementById('inkTop');
     const footCanvas = document.getElementById('inkFoot');
     const trayCanvas = document.getElementById('trayCanvas');
+    const resCanvas = document.getElementById('resPhotoCanvas');
+    const auraCanvas = document.getElementById('waterAura');
     const cursorCanvas = document.getElementById('inkCursor');
 
     if (topCanvas) state.pools.push(new FluidPool(topCanvas, 0));
     if (footCanvas) state.pools.push(new FluidPool(footCanvas, 1));
     if (trayCanvas) state.tray = new DevelopingTray(trayCanvas);
+    if (resCanvas) state.resTray = new DevelopingTray(resCanvas, { withMist: true, sharedFrom: state.tray });
+    if (auraCanvas) state.aura = new WaterAura(auraCanvas);
     if (cursorCanvas) state.cursor = new InkCursor(cursorCanvas);
 
     observeVisibility();
@@ -677,6 +848,7 @@
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         state.pools.forEach((p) => p.resize());
+        if (state.aura) state.aura.resize();
         if (state.cursor) state.cursor.resize();
       }, 90);
     }, { passive: true });
@@ -688,7 +860,9 @@
         last = now;
 
         state.pools.forEach((p) => p.step(dt));
+        if (state.aura) state.aura.render();
         if (state.tray) state.tray.render();
+        if (state.resTray) state.resTray.render();
         if (state.cursor) state.cursor.render();
       } else {
         last = now;
@@ -698,14 +872,17 @@
     requestAnimationFrame(tick);
   }
 
-  function syncResumeCanvas() {
-    const c = document.getElementById('resPhotoCanvas');
-    if (!c || !state.tray) return;
-    c.width = state.tray.w;
-    c.height = state.tray.h;
-    const ctx = c.getContext('2d', { alpha: true });
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.drawImage(state.tray.art, 0, 0);
+  function syncResumeCanvas(isOpen) {
+    if (!state.resTray) return;
+    if (typeof isOpen === 'boolean') {
+      state.resTray.inView = isOpen;
+      if (isOpen) {
+        state.resTray.resetMist();
+        state.resTray.render();
+      }
+      return;
+    }
+    if (state.resTray.inView) state.resTray.render();
   }
 
   global.PortfolioFluid = {

@@ -180,7 +180,7 @@ html.is-preloading body {
 }
 
 .preloader.is-collapsing {
-  clip-path: circle(7px at var(--pre-x, 50vw) var(--pre-y, 50vh));
+  clip-path: circle(var(--pre-end, 0px) at var(--pre-x, 50vw) var(--pre-y, 50vh));
   pointer-events: none;
 }
 

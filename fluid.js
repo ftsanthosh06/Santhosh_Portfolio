@@ -528,7 +528,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     3. WATER DROPLET & RIPPLE CURSOR
+     3. CRISP INK CURSOR (Previous dot + trail, zero static-at-center bug)
   -------------------------------------------------------------------------- */
   class InkCursor {
     constructor(canvas) {
@@ -538,13 +538,14 @@
       this.y = -100;
       this.tx = -100;
       this.ty = -100;
-      this.radius = 10;
-      this.targetRadius = 10;
-      this.ripples = [];
-      this.lastWakeAt = 0;
+      this.radius = 7;
+      this.targetRadius = 7;
+      this.trail = Array.from({ length: 4 }, () => ({ x: -100, y: -100 }));
       this.visible = false;
+      this.hasDrawn = false;
+      this.enabled = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      if (this.enabled) {
         document.documentElement.classList.add('ink-cur');
         this.resize();
         this.bindEvents();
@@ -560,78 +561,78 @@
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    spawnRipple(x, y, maxR = 34, alpha = 0.65, speed = 1.35) {
-      if (this.ripples.length > 16) this.ripples.shift();
-      this.ripples.push({ x, y, r: 4, maxR, alpha, speed });
+    hide() {
+      this.visible = false;
+      if (this.hasDrawn) {
+        this.ctx.clearRect(0, 0, this.w, this.h);
+        this.hasDrawn = false;
+      }
     }
 
     bindEvents() {
-      window.addEventListener('pointermove', (e) => {
-        const dx = e.clientX - this.tx;
-        const dy = e.clientY - this.ty;
-        const speed = Math.hypot(dx, dy);
+      const onMove = (e) => {
+        if (e.pointerType === 'touch') {
+          this.hide();
+          return;
+        }
         this.tx = e.clientX;
         this.ty = e.clientY;
         if (!this.visible) {
           this.x = this.tx;
           this.y = this.ty;
+          this.trail.forEach((p) => { p.x = this.tx; p.y = this.ty; });
           this.visible = true;
         }
-        const now = performance.now();
-        if (speed > 26 && now - this.lastWakeAt > 95) {
-          this.lastWakeAt = now;
-          this.spawnRipple(this.tx, this.ty, 22, 0.36, 0.95);
-        }
-        const hoverable = e.target.closest('a, button, .mp-card, .mp-btn, .jrn-panel, .ui-btn');
-        this.targetRadius = hoverable ? 19 : 10;
-      }, { passive: true });
+        const hoverable = e.target && e.target.closest
+          ? e.target.closest('a, button, .mp-card, .mp-btn, .jrn-panel, .ui-btn')
+          : null;
+        this.targetRadius = hoverable ? 18 : 7;
+      };
 
-      window.addEventListener('pointerdown', (e) => {
-        if (!this.visible) return;
-        this.spawnRipple(e.clientX, e.clientY, 44, 0.78, 1.85);
-        this.spawnRipple(e.clientX, e.clientY, 26, 0.55, 1.35);
-      }, { passive: true });
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('mousemove', onMove, { passive: true });
 
-      document.addEventListener('mouseleave', () => {
-        this.visible = false;
-      });
+      document.addEventListener('mouseleave', () => this.hide());
+      window.addEventListener('blur', () => this.hide());
     }
 
     render() {
-      if (!this.visible) return;
+      if (!this.visible) {
+        if (this.hasDrawn) {
+          this.ctx.clearRect(0, 0, this.w, this.h);
+          this.hasDrawn = false;
+        }
+        return;
+      }
       this.ctx.clearRect(0, 0, this.w, this.h);
 
-      this.x += (this.tx - this.x) * 0.44;
-      this.y += (this.ty - this.y) * 0.44;
-      this.radius += (this.targetRadius - this.radius) * 0.26;
+      this.x += (this.tx - this.x) * 0.42;
+      this.y += (this.ty - this.y) * 0.42;
+      this.radius += (this.targetRadius - this.radius) * 0.28;
 
-      for (let i = this.ripples.length - 1; i >= 0; i--) {
-        const rp = this.ripples[i];
-        rp.r += rp.speed;
-        rp.alpha *= 0.92;
-        if (rp.alpha < 0.03 || rp.r > rp.maxR) {
-          this.ripples.splice(i, 1);
-          continue;
-        }
-        this.ctx.beginPath();
-        this.ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        this.ctx.strokeStyle = `rgba(255, 255, 255, ${rp.alpha.toFixed(3)})`;
-        this.ctx.lineWidth = 1.25;
-        this.ctx.stroke();
+      let prevX = this.x;
+      let prevY = this.y;
+      for (let i = 0; i < this.trail.length; i++) {
+        const pt = this.trail[i];
+        pt.x += (prevX - pt.x) * 0.56;
+        pt.y += (prevY - pt.y) * 0.56;
+        prevX = pt.x;
+        prevY = pt.y;
       }
 
-      // Outer water meniscus ring
+      this.ctx.fillStyle = '#FFFFFF';
+      for (let i = this.trail.length - 1; i >= 0; i--) {
+        const pt = this.trail[i];
+        const r = this.radius * (1 - (i + 1) / (this.trail.length + 1.5)) * 0.55;
+        this.ctx.beginPath();
+        this.ctx.arc(pt.x, pt.y, Math.max(1.2, r), 0, Math.PI * 2);
+        this.ctx.fill();
+      }
+
       this.ctx.beginPath();
       this.ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-      this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-      this.ctx.lineWidth = 1.5;
-      this.ctx.stroke();
-
-      // Inner water droplet bead
-      this.ctx.beginPath();
-      this.ctx.arc(this.x, this.y, 2.6, 0, Math.PI * 2);
-      this.ctx.fillStyle = '#FFFFFF';
       this.ctx.fill();
+      this.hasDrawn = true;
     }
   }
 
@@ -710,8 +711,8 @@
   global.PortfolioFluid = {
     init: initFluid,
     syncResumePhoto: syncResumeCanvas,
-    seedCursor(x, y) {
-      if (!state.cursor) return;
+    seedCursor(x, y, hasPointer) {
+      if (!state.cursor || !state.cursor.enabled || !hasPointer) return;
       state.cursor.x = x;
       state.cursor.y = y;
       state.cursor.tx = x;

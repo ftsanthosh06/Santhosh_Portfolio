@@ -19,11 +19,13 @@
   let pointerMovedDuringIntro = false;
 
   const trackIntroPointer = (e) => {
+    if (e.pointerType === 'touch') return;
     preX = e.clientX;
     preY = e.clientY;
     pointerMovedDuringIntro = true;
   };
   window.addEventListener('pointermove', trackIntroPointer, { passive: true });
+  window.addEventListener('mousemove', trackIntroPointer, { passive: true });
 
   function finishPreloader() {
     if (!preloader) {
@@ -32,28 +34,31 @@
     }
     docEl.style.setProperty('--pre-x', `${preX}px`);
     docEl.style.setProperty('--pre-y', `${preY}px`);
+    docEl.style.setProperty('--pre-end', pointerMovedDuringIntro ? '7px' : '0px');
 
     if (prefersReduced) {
       docEl.classList.remove('is-preloading');
       preloader.classList.add('is-done');
       setTimeout(() => { preloader.style.display = 'none'; }, 280);
       window.removeEventListener('pointermove', trackIntroPointer);
+      window.removeEventListener('mousemove', trackIntroPointer);
       return;
     }
 
-    // Trigger circular black-curtain collapse down to the 7px cursor dot
+    // Trigger circular black-curtain collapse down to the live cursor (or 0px if idle)
     requestAnimationFrame(() => {
       preloader.classList.add('is-collapsing');
       docEl.classList.remove('is-preloading');
     });
 
-    // At the exact collapse end, hand off to live #inkCursor at (preX, preY)
+    // At the exact collapse end, hand off to live #inkCursor only if pointer was tracked
     setTimeout(() => {
       if (window.PortfolioFluid && window.PortfolioFluid.seedCursor) {
-        window.PortfolioFluid.seedCursor(preX, preY);
+        window.PortfolioFluid.seedCursor(preX, preY, pointerMovedDuringIntro);
       }
       preloader.classList.add('is-done');
       window.removeEventListener('pointermove', trackIntroPointer);
+      window.removeEventListener('mousemove', trackIntroPointer);
       setTimeout(() => { preloader.style.display = 'none'; }, 280);
     }, 1030);
   }

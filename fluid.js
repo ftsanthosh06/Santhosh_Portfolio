@@ -14,8 +14,8 @@
   };
 
   /* --------------------------------------------------------------------------
-     1. FLUID INK POOL (Hero & Footer)
-     Sharp liquid-ink threshold rendering with minimal cursor blur.
+     1. INTERACTIVE WATER WAVE & SPLASH POOL (Hero & Footer)
+     2D height-field wave equation + specular water ripples & splash droplets.
   -------------------------------------------------------------------------- */
   class FluidPool {
     constructor(canvas, seedVariant) {
@@ -24,16 +24,13 @@
       this.seedVariant = seedVariant || 0;
       this.inView = true;
 
-      this.cols = 220;
-      this.rows = 136;
+      this.cols = 196;
+      this.rows = 122;
       const n = this.cols * this.rows;
 
-      this.vx = new Float32Array(n);
-      this.vy = new Float32Array(n);
-      this.vxNext = new Float32Array(n);
-      this.vyNext = new Float32Array(n);
-      this.dye = new Float32Array(n);
-      this.dyeNext = new Float32Array(n);
+      this.curr = new Float32Array(n);
+      this.prev = new Float32Array(n);
+      this.next = new Float32Array(n);
 
       this.off = document.createElement('canvas');
       this.off.width = this.cols;
@@ -41,19 +38,22 @@
       this.offCtx = this.off.getContext('2d');
       this.imgData = this.offCtx.createImageData(this.cols, this.rows);
 
-      this.sparkles = Array.from({ length: 42 }, () => ({
+      this.rings = [];
+      this.droplets = [];
+      this.sparkles = Array.from({ length: 30 }, () => ({
         x: Math.random(),
         y: Math.random(),
-        r: 0.7 + Math.random() * 1.4,
+        r: 0.7 + Math.random() * 1.2,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.015 + Math.random() * 0.03
+        speed: 0.02 + Math.random() * 0.03
       }));
 
       this.pointer = { x: 0.5, y: 0.5, px: 0.5, py: 0.5 };
-      this.time = this.seedVariant * 17.3;
+      this.time = this.seedVariant * 14.7;
+      this.lastAmbient = 0;
 
       this.resize();
-      this.seedInitialInk();
+      this.seedInitialWaves();
       this.bindEvents();
       this.render();
     }
@@ -68,25 +68,22 @@
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    seedInitialInk() {
-      const blobs = this.seedVariant === 0
+    seedInitialWaves() {
+      const drops = this.seedVariant === 0
         ? [
-            { x: 0.24, y: 0.34, r: 0.15, a: 1.0 },
-            { x: 0.68, y: 0.56, r: 0.20, a: 1.0 },
-            { x: 0.45, y: 0.22, r: 0.11, a: 0.92 },
-            { x: 0.80, y: 0.26, r: 0.13, a: 0.88 }
+            { x: 0.28, y: 0.38, r: 0.055, s: 1.4 },
+            { x: 0.70, y: 0.58, r: 0.065, s: 1.6 }
           ]
         : [
-            { x: 0.30, y: 0.48, r: 0.18, a: 1.0 },
-            { x: 0.72, y: 0.32, r: 0.15, a: 0.95 },
-            { x: 0.52, y: 0.72, r: 0.14, a: 0.9 }
+            { x: 0.34, y: 0.52, r: 0.06, s: 1.5 },
+            { x: 0.72, y: 0.36, r: 0.055, s: 1.4 }
           ];
-      for (const b of blobs) {
-        this.addInk(b.x, b.y, b.r, b.a, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.5);
+      for (const d of drops) {
+        this.disturb(d.x, d.y, d.r, d.s);
       }
     }
 
-    addInk(nx, ny, radiusNorm, amount, fx, fy) {
+    disturb(nx, ny, radiusNorm, strength) {
       const cx = nx * this.cols;
       const cy = ny * this.rows;
       const rad = Math.max(2, radiusNorm * Math.min(this.cols, this.rows));
@@ -103,12 +100,43 @@
           const dy = y - cy;
           const d2 = dx * dx + dy * dy;
           if (d2 < r2) {
-            const w = Math.pow(1 - d2 / r2, 1.15);
+            const falloff = Math.cos((Math.sqrt(d2) / rad) * Math.PI * 0.5);
             const idx = y * this.cols + x;
-            this.dye[idx] = Math.min(1.4, this.dye[idx] + amount * w);
-            this.vx[idx] += fx * w * 1.35;
-            this.vy[idx] += fy * w * 1.35;
+            this.curr[idx] += strength * falloff * falloff;
           }
+        }
+      }
+    }
+
+    spawnSplash(nx, ny, big) {
+      this.disturb(nx, ny, big ? 0.055 : 0.032, big ? 2.6 : 0.85);
+
+      const px = nx * this.width;
+      const py = ny * this.height;
+      if (this.rings.length < 18) {
+        this.rings.push({
+          x: px,
+          y: py,
+          r: big ? 6 : 3,
+          maxR: big ? 175 : 68,
+          alpha: big ? 0.42 : 0.22,
+          speed: big ? 2.9 : 1.7
+        });
+      }
+
+      if (big && this.droplets.length < 48) {
+        const count = 12;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const spd = 2.0 + Math.random() * 3.4;
+          this.droplets.push({
+            x: px,
+            y: py,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.4,
+            r: 1.4 + Math.random() * 2.2,
+            alpha: 0.72
+          });
         }
       }
     }
@@ -126,32 +154,24 @@
       host.addEventListener('pointermove', (e) => {
         if (!this.inView) return;
         const p = toNorm(e);
-        const dx = (p.x - this.pointer.px) * 12;
-        const dy = (p.y - this.pointer.py) * 12;
+        const dist = Math.hypot(p.x - this.pointer.px, p.y - this.pointer.py);
         this.pointer.px = p.x;
         this.pointer.py = p.y;
         this.pointer.x = p.x;
         this.pointer.y = p.y;
 
-        // Tighter, crisper brush wake with minimal blur
-        this.addInk(p.x, p.y, 0.052, 0.36, dx, dy);
+        if (dist > 0.004) {
+          this.disturb(p.x, p.y, 0.028, Math.min(1.1, 0.28 + dist * 12));
+          if (dist > 0.022 && this.rings.length < 16) {
+            this.spawnSplash(p.x, p.y, false);
+          }
+        }
       }, { passive: true });
 
       host.addEventListener('pointerdown', (e) => {
         if (e.target.closest('a, button')) return;
         const p = toNorm(e);
-        for (let i = 0; i < 6; i++) {
-          const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.45;
-          const spd = 0.65 + Math.random() * 0.75;
-          this.addInk(
-            p.x + Math.cos(ang) * 0.02,
-            p.y + Math.sin(ang) * 0.02,
-            0.075 + Math.random() * 0.04,
-            0.98,
-            Math.cos(ang) * spd,
-            Math.sin(ang) * spd
-          );
-        }
+        this.spawnSplash(p.x, p.y, true);
       });
     }
 
@@ -162,80 +182,72 @@
       if (state.motion) {
         const cols = this.cols;
         const rows = this.rows;
-        const sx = 0.5 + 0.28 * Math.sin(this.time * 0.42 + this.seedVariant);
-        const sy = 0.5 + 0.24 * Math.cos(this.time * 0.33 + this.seedVariant * 2);
-        this.addInk(
-          sx,
-          sy,
-          0.052,
-          0.03,
-          Math.cos(this.time * 0.7) * 0.12,
-          Math.sin(this.time * 0.6) * 0.12
-        );
 
-        const advect = (src, dst, damp) => {
-          for (let y = 1; y < rows - 1; y++) {
-            const rowOff = y * cols;
-            for (let x = 1; x < cols - 1; x++) {
-              const idx = rowOff + x;
-              let px = x - this.vx[idx] * 0.72;
-              let py = y - this.vy[idx] * 0.72;
+        // Gentle rhythmic water droplet ripples
+        if (this.time - this.lastAmbient > 2.1) {
+          this.lastAmbient = this.time;
+          const ax = 0.22 + 0.56 * (0.5 + 0.5 * Math.sin(this.time * 0.73 + this.seedVariant));
+          const ay = 0.24 + 0.52 * (0.5 + 0.5 * Math.cos(this.time * 0.57 + this.seedVariant));
+          this.disturb(ax, ay, 0.036, 0.95);
+        }
 
-              if (px < 0.5) px = 0.5;
-              else if (px > cols - 1.5) px = cols - 1.5;
-              if (py < 0.5) py = 0.5;
-              else if (py > rows - 1.5) py = rows - 1.5;
-
-              const x0 = px | 0;
-              const y0 = py | 0;
-              const tx = px - x0;
-              const ty = py - y0;
-
-              const i00 = y0 * cols + x0;
-              const top = src[i00] * (1 - tx) + src[i00 + 1] * tx;
-              const bot = src[i00 + cols] * (1 - tx) + src[i00 + cols + 1] * tx;
-              dst[idx] = (top * (1 - ty) + bot * ty) * damp;
-            }
+        // 2D wave equation propagation
+        const damping = 0.984;
+        for (let y = 1; y < rows - 1; y++) {
+          const r = y * cols;
+          for (let x = 1; x < cols - 1; x++) {
+            const idx = r + x;
+            const avg = (this.curr[idx - 1] + this.curr[idx + 1] + this.curr[idx - cols] + this.curr[idx + cols]) * 0.5;
+            this.next[idx] = (avg - this.prev[idx]) * damping;
           }
-        };
+        }
 
-        advect(this.vx, this.vxNext, 0.962);
-        advect(this.vy, this.vyNext, 0.962);
-        advect(this.dye, this.dyeNext, 0.9962);
-
-        this.vx.set(this.vxNext);
-        this.vy.set(this.vyNext);
-        this.dye.set(this.dyeNext);
+        const tmp = this.prev;
+        this.prev = this.curr;
+        this.curr = this.next;
+        this.next = tmp;
       }
 
       this.render();
     }
 
     render() {
+      const cols = this.cols;
+      const rows = this.rows;
       const data = this.imgData.data;
       const dark = state.dark;
-      const len = this.dye.length;
 
-      for (let i = 0; i < len; i++) {
-        const v = this.dye[i];
-        // Crisp ink threshold (eliminates muddy blurry edges)
-        let edge = (v - 0.28) * 18.0;
-        if (edge < 0) edge = 0;
-        else if (edge > 1) edge = 1;
-        const smooth = edge * edge * (3 - 2 * edge);
-        const p = i * 4;
+      // Render surface wave normals & specular water crests
+      for (let y = 0; y < rows; y++) {
+        const r = y * cols;
+        const yUp = y > 0 ? y - 1 : 0;
+        const yDn = y < rows - 1 ? y + 1 : rows - 1;
+        for (let x = 0; x < cols; x++) {
+          const xLt = x > 0 ? x - 1 : 0;
+          const xRt = x < cols - 1 ? x + 1 : cols - 1;
+          const idx = r + x;
 
-        if (!dark) {
-          data[p] = (233 - smooth * 216) | 0;
-          data[p + 1] = (233 - smooth * 216) | 0;
-          data[p + 2] = (230 - smooth * 213) | 0;
-          data[p + 3] = 255;
-        } else {
-          const glow = smooth * 0.48;
-          data[p] = (15 + glow * 210) | 0;
-          data[p + 1] = (15 + glow * 177) | 0;
-          data[p + 2] = (17 + glow * 115) | 0;
-          data[p + 3] = 255;
+          const dx = this.curr[r + xRt] - this.curr[r + xLt];
+          const dy = this.curr[yDn * cols + x] - this.curr[yUp * cols + x];
+          const slope = dx * 0.7 + dy * 0.7;
+          const p = idx * 4;
+
+          if (!dark) {
+            // Warm archival paper #E9E9E6 with gentle silver-water crests & troughs
+            const shade = Math.max(-24, Math.min(24, slope * 54));
+            data[p] = Math.max(0, Math.min(255, (233 + shade) | 0));
+            data[p + 1] = Math.max(0, Math.min(255, (233 + shade) | 0));
+            data[p + 2] = Math.max(0, Math.min(255, (230 + shade + (shade > 4 ? 3 : 0)) | 0));
+            data[p + 3] = 255;
+          } else {
+            // Obsidian #0F0F11 with subtle champagne-silver water caustics
+            const crest = Math.max(0, slope * 48);
+            const trough = Math.max(0, -slope * 18);
+            data[p] = Math.min(255, (15 + crest * 1.45 + trough * 0.3) | 0);
+            data[p + 1] = Math.min(255, (15 + crest * 1.24 + trough * 0.25) | 0);
+            data[p + 2] = Math.min(255, (17 + crest * 0.92 + trough * 0.2) | 0);
+            data[p + 3] = 255;
+          }
         }
       }
 
@@ -245,10 +257,46 @@
       this.ctx.imageSmoothingQuality = 'high';
       this.ctx.drawImage(this.off, 0, 0, this.width, this.height);
 
+      const waveRgb = dark ? '245, 223, 178' : '17, 17, 17';
+
+      // Expanding concentric water splash rings
+      for (let i = this.rings.length - 1; i >= 0; i--) {
+        const rg = this.rings[i];
+        rg.r += rg.speed;
+        rg.alpha *= 0.955;
+        if (rg.alpha < 0.015 || rg.r > rg.maxR) {
+          this.rings.splice(i, 1);
+          continue;
+        }
+        this.ctx.strokeStyle = `rgba(${waveRgb}, ${rg.alpha.toFixed(3)})`;
+        this.ctx.lineWidth = 1.1;
+        this.ctx.beginPath();
+        this.ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        this.ctx.stroke();
+      }
+
+      // Splash water droplets
+      for (let i = this.droplets.length - 1; i >= 0; i--) {
+        const dr = this.droplets[i];
+        dr.x += dr.vx;
+        dr.y += dr.vy;
+        dr.vy += 0.14;
+        dr.vx *= 0.98;
+        dr.alpha *= 0.935;
+        if (dr.alpha < 0.02) {
+          this.droplets.splice(i, 1);
+          continue;
+        }
+        this.ctx.fillStyle = `rgba(${waveRgb}, ${dr.alpha.toFixed(3)})`;
+        this.ctx.beginPath();
+        this.ctx.arc(dr.x, dr.y, dr.r, 0, Math.PI * 2);
+        this.ctx.fill();
+      }
+
       if (dark) {
         for (const s of this.sparkles) {
           if (state.motion) s.phase += s.speed;
-          const alpha = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase));
+          const alpha = 0.22 + 0.48 * (0.5 + 0.5 * Math.sin(s.phase));
           this.ctx.fillStyle = `rgba(245, 223, 178, ${alpha.toFixed(2)})`;
           this.ctx.beginPath();
           this.ctx.arc(s.x * this.width, s.y * this.height, s.r, 0, Math.PI * 2);
@@ -480,7 +528,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     3. CRISP INK CURSOR (Reduced trail blur)
+     3. WATER DROPLET & RIPPLE CURSOR
   -------------------------------------------------------------------------- */
   class InkCursor {
     constructor(canvas) {
@@ -490,9 +538,10 @@
       this.y = -100;
       this.tx = -100;
       this.ty = -100;
-      this.radius = 7;
-      this.targetRadius = 7;
-      this.trail = Array.from({ length: 4 }, () => ({ x: -100, y: -100 }));
+      this.radius = 10;
+      this.targetRadius = 10;
+      this.ripples = [];
+      this.lastWakeAt = 0;
       this.visible = false;
 
       if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -511,18 +560,36 @@
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    spawnRipple(x, y, maxR = 34, alpha = 0.65, speed = 1.35) {
+      if (this.ripples.length > 16) this.ripples.shift();
+      this.ripples.push({ x, y, r: 4, maxR, alpha, speed });
+    }
+
     bindEvents() {
       window.addEventListener('pointermove', (e) => {
+        const dx = e.clientX - this.tx;
+        const dy = e.clientY - this.ty;
+        const speed = Math.hypot(dx, dy);
         this.tx = e.clientX;
         this.ty = e.clientY;
         if (!this.visible) {
           this.x = this.tx;
           this.y = this.ty;
-          this.trail.forEach((p) => { p.x = this.tx; p.y = this.ty; });
           this.visible = true;
         }
+        const now = performance.now();
+        if (speed > 26 && now - this.lastWakeAt > 95) {
+          this.lastWakeAt = now;
+          this.spawnRipple(this.tx, this.ty, 22, 0.36, 0.95);
+        }
         const hoverable = e.target.closest('a, button, .mp-card, .mp-btn, .jrn-panel, .ui-btn');
-        this.targetRadius = hoverable ? 18 : 7;
+        this.targetRadius = hoverable ? 19 : 10;
+      }, { passive: true });
+
+      window.addEventListener('pointerdown', (e) => {
+        if (!this.visible) return;
+        this.spawnRipple(e.clientX, e.clientY, 44, 0.78, 1.85);
+        this.spawnRipple(e.clientX, e.clientY, 26, 0.55, 1.35);
       }, { passive: true });
 
       document.addEventListener('mouseleave', () => {
@@ -534,31 +601,36 @@
       if (!this.visible) return;
       this.ctx.clearRect(0, 0, this.w, this.h);
 
-      this.x += (this.tx - this.x) * 0.42;
-      this.y += (this.ty - this.y) * 0.42;
-      this.radius += (this.targetRadius - this.radius) * 0.28;
+      this.x += (this.tx - this.x) * 0.44;
+      this.y += (this.ty - this.y) * 0.44;
+      this.radius += (this.targetRadius - this.radius) * 0.26;
 
-      let prevX = this.x;
-      let prevY = this.y;
-      for (let i = 0; i < this.trail.length; i++) {
-        const pt = this.trail[i];
-        pt.x += (prevX - pt.x) * 0.56;
-        pt.y += (prevY - pt.y) * 0.56;
-        prevX = pt.x;
-        prevY = pt.y;
-      }
-
-      this.ctx.fillStyle = '#FFFFFF';
-      for (let i = this.trail.length - 1; i >= 0; i--) {
-        const pt = this.trail[i];
-        const r = this.radius * (1 - (i + 1) / (this.trail.length + 1.5)) * 0.55;
+      for (let i = this.ripples.length - 1; i >= 0; i--) {
+        const rp = this.ripples[i];
+        rp.r += rp.speed;
+        rp.alpha *= 0.92;
+        if (rp.alpha < 0.03 || rp.r > rp.maxR) {
+          this.ripples.splice(i, 1);
+          continue;
+        }
         this.ctx.beginPath();
-        this.ctx.arc(pt.x, pt.y, Math.max(1.2, r), 0, Math.PI * 2);
-        this.ctx.fill();
+        this.ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        this.ctx.strokeStyle = `rgba(255, 255, 255, ${rp.alpha.toFixed(3)})`;
+        this.ctx.lineWidth = 1.25;
+        this.ctx.stroke();
       }
 
+      // Outer water meniscus ring
       this.ctx.beginPath();
       this.ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      this.ctx.lineWidth = 1.5;
+      this.ctx.stroke();
+
+      // Inner water droplet bead
+      this.ctx.beginPath();
+      this.ctx.arc(this.x, this.y, 2.6, 0, Math.PI * 2);
+      this.ctx.fillStyle = '#FFFFFF';
       this.ctx.fill();
     }
   }

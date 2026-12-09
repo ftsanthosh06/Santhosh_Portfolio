@@ -670,9 +670,27 @@
     `;
   }
 
+  const jrnPanelsWrap = document.getElementById('jrnPanels');
+
+  function syncJrnStageHeight() {
+    if (!jrnPanelsWrap || !jrnPanels.length) return;
+    let maxH = 0;
+    for (let i = 0; i < jrnPanels.length; i++) {
+      maxH = Math.max(maxH, jrnPanels[i].offsetHeight);
+    }
+    if (maxH > 0) {
+      jrnPanelsWrap.style.minHeight = `${maxH + 36}px`;
+    }
+  }
+
   // Populate all 5 persistent panels once so CSS 3D turning animates across slots
   if (jrnPanels.length === MILESTONES.length) {
     jrnPanels.forEach((panelEl, i) => fillPanel(panelEl, MILESTONES[i]));
+    syncJrnStageHeight();
+    window.addEventListener('resize', syncJrnStageHeight, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncJrnStageHeight);
+    }
   }
 
   function setMilestone(nextIdx, animateSwap) {

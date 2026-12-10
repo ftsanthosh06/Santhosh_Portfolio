@@ -829,20 +829,48 @@
   if (jrnPrevBtn) jrnPrevBtn.addEventListener('click', () => setMilestone(activeIdx - 1, true));
 
   /* --------------------------------------------------------------------------
-     10. FOOTER LETTER ROLL WAVE
+     10. FOOTER PER-LETTER JUMP & ABOUT BRUSH-WRITING REVEAL
   -------------------------------------------------------------------------- */
   const footTitle = document.getElementById('footTitle');
   if (footTitle) {
     footTitle.querySelectorAll('.roll-line').forEach((line) => {
       const text = line.textContent;
       line.innerHTML = Array.from(text)
-        .map((ch, i) =>
-          ch === ' '
-            ? ' '
-            : `<span class="roll-char" style="transition-delay:${i * 22}ms">${ch}</span>`
-        )
+        .map((ch) => (ch === ' ' ? ' ' : `<span class="roll-char">${ch}</span>`))
         .join('');
     });
+
+    footTitle.addEventListener('pointerover', (e) => {
+      const charEl = e.target.closest('.roll-char');
+      if (!charEl || !motionEnabled || prefersReduced) return;
+      if (charEl.classList.contains('is-jumping')) return;
+      charEl.classList.add('is-jumping');
+    });
+
+    footTitle.addEventListener('animationend', (e) => {
+      const charEl = e.target.closest('.roll-char');
+      if (charEl) charEl.classList.remove('is-jumping');
+    });
+  }
+
+  const aboutStageEl = document.getElementById('aboutStage');
+  if (aboutStageEl) {
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      aboutStageEl.classList.add('is-writing');
+    } else {
+      const writeIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              aboutStageEl.classList.add('is-writing');
+              writeIo.unobserve(aboutStageEl);
+            }
+          });
+        },
+        { threshold: 0.22 }
+      );
+      writeIo.observe(aboutStageEl);
+    }
   }
 
   /* --------------------------------------------------------------------------

@@ -14,6 +14,8 @@
   --accent-soft: rgba(140, 74, 50, 0.14);
 
   --sans: 'Uncut Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mid: 'Fonarto', 'Outfit', 'Uncut Sans', -apple-system, sans-serif;
+  --font-brush: 'Water Brush', 'Kaushan Script', cursive;
 
   --max: 1180px;
   --gut: clamp(20px, 4vw, 56px);
@@ -219,6 +221,15 @@ html.is-preloading .pool-hero .over {
   height: 100vh;
   pointer-events: none;
   z-index: 1;
+}
+
+/* Apply Fonarto geometric sans typography to sections between header and footer */
+.intro,
+.work-mp,
+.band,
+.about,
+.journey-works {
+  font-family: var(--font-mid);
 }
 
 main {
@@ -1032,21 +1043,51 @@ html.dark .mp-card {
 .ab-hello {
   position: relative;
   z-index: 3;
-  font-size: clamp(36px, 6.4vw, 108px);
+  font-family: var(--font-brush);
+  font-size: clamp(48px, 7.2vw, 122px);
   font-weight: 400;
-  line-height: 0.86;
-  letter-spacing: -0.025em;
-  text-transform: uppercase;
-  color: #FFFFFF;
-  mix-blend-mode: difference;
+  line-height: 1.04;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: var(--ink);
+  mix-blend-mode: normal;
   pointer-events: none;
   white-space: nowrap;
   will-change: transform;
 }
 
-html.dark .ab-hello {
-  color: var(--ink);
-  mix-blend-mode: normal;
+.ab-write-mask {
+  display: inline-block;
+  padding: 0.14em 0.18em;
+  margin: -0.14em -0.18em;
+  clip-path: inset(-18% 100% -18% -10%);
+  opacity: 0.25;
+  will-change: clip-path, opacity;
+}
+
+.ab-hello-left .ab-write-mask {
+  transition:
+    clip-path 1.25s cubic-bezier(0.37, 0, 0.63, 1) 0.12s,
+    opacity 0.55s ease 0.12s;
+}
+
+.ab-hello-right .ab-write-mask {
+  transition:
+    clip-path 1.45s cubic-bezier(0.37, 0, 0.63, 1) 1.05s,
+    opacity 0.55s ease 1.05s;
+}
+
+.ab-stage.is-writing .ab-write-mask {
+  clip-path: inset(-18% -10% -18% -10%);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-write-mask {
+    clip-path: inset(-18% -10% -18% -10%);
+    opacity: 1;
+    transition: none;
+  }
 }
 
 .ab-hello-left {
@@ -1304,10 +1345,10 @@ html.dark .ab-hello {
 
 .jrn-title-text {
   margin: 0;
-  font-size: clamp(42px, 9.4vw, 138px);
+  font-size: clamp(38px, 8.6vw, 124px);
   font-weight: 500;
-  line-height: 0.92;
-  letter-spacing: -0.03em;
+  line-height: 0.94;
+  letter-spacing: 0.005em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--accent);
@@ -1763,13 +1804,34 @@ html.dark .jrn-stat-val {
   padding-left: clamp(24px, 5vw, 90px);
 }
 
-.roll-char {
-  display: inline-block;
-  transition: transform 0.35s var(--ease);
+@keyframes charHop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  38% {
+    transform: translate3d(0, -0.24em, 0) scale(1.06) rotate(-2deg);
+  }
+  72% {
+    transform: translate3d(0, 0.03em, 0) scale(0.98);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
-.foot-title:hover .roll-char {
-  transform: translateY(-0.08em);
+.roll-char {
+  display: inline-block;
+  cursor: default;
+  transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease;
+  will-change: transform;
+}
+
+.roll-char:hover {
+  transform: translate3d(0, -0.22em, 0) scale(1.06);
+}
+
+.roll-char.is-jumping {
+  animation: charHop 0.54s cubic-bezier(0.22, 1.4, 0.36, 1);
 }
 
 .reach-table {
@@ -2284,7 +2346,8 @@ html.dark .res-paper {
   }
   .ab-hello {
     position: absolute;
-    font-size: clamp(44px, 14vw, 96px);
+    font-size: clamp(40px, 11.5vw, 82px);
+    text-shadow: 0 2px 16px color-mix(in srgb, var(--bg) 74%, transparent);
   }
   .ab-hello-left {
     top: 6%;

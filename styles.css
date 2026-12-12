@@ -14,7 +14,7 @@
   --accent-soft: rgba(140, 74, 50, 0.14);
 
   --sans: 'Uncut Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  --font-hf: 'Meshed Display', 'Bodoni Moda', Georgia, serif;
+  --font-hf: 'Shrimp', 'Shrimp ;)', 'Rubik', 'Uncut Sans', sans-serif;
   --font-nav-name: 'Maghfirea', 'Italiana', 'Cormorant Garamond', Georgia, serif;
   --font-mid: 'Fonarto', 'Outfit', 'Uncut Sans', -apple-system, sans-serif;
   --font-brush: 'Water Brush', 'Kaushan Script', cursive;
@@ -622,9 +622,9 @@ html.dark .pool {
   position: relative;
   margin: 0;
   font-family: var(--font-hf);
-  font-size: clamp(38px, 9.6vw, 168px);
-  font-weight: 700;
-  line-height: 0.92;
+  font-size: clamp(38px, 9.2vw, 158px);
+  font-weight: 800;
+  line-height: 0.9;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   min-height: 1.85em;
@@ -1801,9 +1801,9 @@ html.dark .jrn-stat-val {
 .foot-title {
   margin: 0;
   font-family: var(--font-hf);
-  font-size: clamp(40px, 8.6vw, 138px);
-  font-weight: 700;
-  line-height: 0.92;
+  font-size: clamp(40px, 8.4vw, 134px);
+  font-weight: 800;
+  line-height: 0.9;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }

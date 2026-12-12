@@ -14,6 +14,8 @@
   --accent-soft: rgba(140, 74, 50, 0.14);
 
   --sans: 'Uncut Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-hf: 'Meshed Display', 'Bodoni Moda', Georgia, serif;
+  --font-nav-name: 'Maghfirea', 'Italiana', 'Cormorant Garamond', Georgia, serif;
   --font-mid: 'Fonarto', 'Outfit', 'Uncut Sans', -apple-system, sans-serif;
   --font-brush: 'Water Brush', 'Kaushan Script', cursive;
 
@@ -297,11 +299,12 @@ html.jrn-arrow-cur .ink-cursor {
 .name-stack {
   display: flex;
   flex-direction: column;
-  font-size: clamp(20px, 2.1vw, 30px);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
+  font-family: var(--font-nav-name);
+  font-size: clamp(22px, 2.3vw, 34px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
 /* ==========================================================================
@@ -499,7 +502,14 @@ html.dark .tgl-knob {
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(22px, 3vw, 38px) var(--gut);
-  background: var(--bg);
+  background: #F4F4F2;
+  color: #111111;
+  font-family: var(--font-hf);
+}
+
+html.dark .pool {
+  background: #0B0B0D;
+  color: #F5F5F3;
 }
 
 .pool-canvas {
@@ -514,7 +524,7 @@ html.dark .tgl-knob {
 .over {
   position: relative;
   z-index: 2;
-  color: var(--ink);
+  color: inherit;
   mix-blend-mode: normal;
 }
 
@@ -611,12 +621,13 @@ html.dark .tgl-knob {
 .role {
   position: relative;
   margin: 0;
-  font-size: clamp(42px, 11.4vw, 198px);
-  font-weight: 400;
-  line-height: 0.86;
-  letter-spacing: -0.025em;
+  font-family: var(--font-hf);
+  font-size: clamp(38px, 9.6vw, 168px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
-  min-height: 1.75em;
+  min-height: 1.85em;
 }
 
 .role-layer {
@@ -1789,10 +1800,11 @@ html.dark .jrn-stat-val {
 
 .foot-title {
   margin: 0;
-  font-size: clamp(44px, 9.6vw, 152px);
-  font-weight: 400;
-  line-height: 0.86;
-  letter-spacing: -0.025em;
+  font-family: var(--font-hf);
+  font-size: clamp(40px, 8.6vw, 138px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
@@ -1890,15 +1902,21 @@ html.dark .jrn-stat-val {
 }
 
 html:not(.dark) .pool .pill-sm:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
+  background: #111111;
+  border-color: #111111;
+  color: #F4F4F2;
 }
 
 html.dark .pool .pill-sm {
-  color: var(--ink);
-  border-color: rgba(233, 233, 230, 0.55);
-  background: rgba(233, 233, 230, 0.08);
+  color: #F5F5F3;
+  border-color: rgba(245, 245, 243, 0.55);
+  background: rgba(245, 245, 243, 0.08);
+}
+
+html.dark .pool .pill-sm:hover {
+  background: #F5F5F3;
+  border-color: #F5F5F3;
+  color: #0B0B0D;
 }
 
 html.dark .pool .pill-sm:hover {

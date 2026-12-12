@@ -235,19 +235,20 @@
           const p = idx * 4;
 
           if (!dark) {
-            // Warm archival paper #E9E9E6 with gentle silver-water crests & troughs
-            const shade = Math.max(-24, Math.min(24, slope * 54));
-            data[p] = Math.max(0, Math.min(255, (233 + shade) | 0));
-            data[p + 1] = Math.max(0, Math.min(255, (233 + shade) | 0));
-            data[p + 2] = Math.max(0, Math.min(255, (230 + shade + (shade > 4 ? 3 : 0)) | 0));
+            // Crisp B&W paper white #F4F4F2 with gentle black/silver water crests & troughs
+            const shade = Math.max(-22, Math.min(18, slope * 52));
+            data[p] = Math.max(0, Math.min(255, (244 + shade) | 0));
+            data[p + 1] = Math.max(0, Math.min(255, (244 + shade) | 0));
+            data[p + 2] = Math.max(0, Math.min(255, (242 + shade) | 0));
             data[p + 3] = 255;
           } else {
-            // Obsidian #0F0F11 with subtle champagne-silver water caustics
+            // Pure obsidian black #0B0B0D with silver-white water caustics
             const crest = Math.max(0, slope * 48);
             const trough = Math.max(0, -slope * 18);
-            data[p] = Math.min(255, (15 + crest * 1.45 + trough * 0.3) | 0);
-            data[p + 1] = Math.min(255, (15 + crest * 1.24 + trough * 0.25) | 0);
-            data[p + 2] = Math.min(255, (17 + crest * 0.92 + trough * 0.2) | 0);
+            const lum = Math.min(255, (11 + crest * 1.35 + trough * 0.25) | 0);
+            data[p] = lum;
+            data[p + 1] = lum;
+            data[p + 2] = Math.min(255, lum + 2);
             data[p + 3] = 255;
           }
         }
@@ -259,7 +260,7 @@
       this.ctx.imageSmoothingQuality = 'high';
       this.ctx.drawImage(this.off, 0, 0, this.width, this.height);
 
-      const waveRgb = dark ? '245, 223, 178' : '17, 17, 17';
+      const waveRgb = dark ? '245, 245, 243' : '17, 17, 17';
 
       // Expanding concentric gradient water splash blooms & rings
       for (let i = this.rings.length - 1; i >= 0; i--) {
@@ -307,8 +308,8 @@
       if (dark) {
         for (const s of this.sparkles) {
           if (state.motion) s.phase += s.speed;
-          const alpha = 0.22 + 0.48 * (0.5 + 0.5 * Math.sin(s.phase));
-          this.ctx.fillStyle = `rgba(245, 223, 178, ${alpha.toFixed(2)})`;
+          const alpha = 0.2 + 0.44 * (0.5 + 0.5 * Math.sin(s.phase));
+          this.ctx.fillStyle = `rgba(245, 245, 243, ${alpha.toFixed(2)})`;
           this.ctx.beginPath();
           this.ctx.arc(s.x * this.width, s.y * this.height, s.r, 0, Math.PI * 2);
           this.ctx.fill();

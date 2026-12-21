@@ -2250,18 +2250,22 @@ html.dark .res-paper {
 @media (max-width: 860px) {
   .res-stage {
     grid-template-columns: 1fr;
-    perspective: none;
+    perspective: 1100px;
   }
-  .res-modal.is-open .res-paper,
-  .res-modal.is-open .res-paper:hover,
+  .res-modal.is-open .res-paper {
+    transform: rotateY(2.4deg) rotateX(0.6deg) translate3d(0, 0, 8px) scale(1);
+  }
+  .res-modal.is-open .res-paper:hover {
+    transform: rotateY(1deg) rotateX(0.2deg) translate3d(0, -2px, 12px) scale(1);
+  }
   .res-modal.is-open .res-cutout-wrap {
-    transform: none;
+    transform: rotateY(-5.5deg) rotateX(0.8deg) translate3d(0, 0, 18px) scale(1);
   }
   .res-aside {
     position: relative;
     top: auto;
     order: -1;
-    max-width: 300px;
+    max-width: 280px;
     width: 100%;
     margin: 0 auto;
   }
@@ -2360,21 +2364,23 @@ html.dark .res-paper {
   }
   .ab-stage {
     min-height: 0;
-    padding: 44px 0 18px;
+    padding: 52px 0 28px;
   }
   .ab-hello {
     position: absolute;
-    font-size: clamp(40px, 11.5vw, 82px);
+    font-size: clamp(38px, 10.8vw, 82px);
     text-shadow: 0 2px 16px color-mix(in srgb, var(--bg) 74%, transparent);
   }
   .ab-hello-left {
-    top: 6%;
+    top: 4%;
     left: 2%;
+    transform: translateX(calc(var(--s, 0) * -2.2vw));
   }
   .ab-hello-right {
-    top: 62%;
+    top: 66%;
     bottom: auto;
     right: 2%;
+    transform: translateX(calc(var(--s, 0) * 2.2vw));
   }
 }
 
@@ -2382,12 +2388,22 @@ html.dark .res-paper {
   .nav-inline {
     display: none;
   }
+  .name-stack {
+    font-size: clamp(19px, 5.2vw, 26px);
+  }
   .head {
-    padding-right: 118px;
+    padding-right: 108px;
     align-items: center;
+    gap: 12px;
   }
   .head-right {
     justify-content: flex-start;
+  }
+  .motion-pill {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 10px;
+    gap: 6px;
   }
   .dock {
     top: max(14px, env(safe-area-inset-top));
@@ -2398,9 +2414,14 @@ html.dark .res-paper {
     max-width: calc(100vw - 2 * var(--gut));
   }
   .dock.is-open .dock-links {
-    max-width: calc(100vw - 148px);
+    max-width: calc(100vw - 132px);
     overflow-x: auto;
     scrollbar-width: none;
+    padding-left: 4px;
+  }
+  .dock.is-open .dock-links a {
+    padding: 6px 9px;
+    font-size: 10px;
   }
   .dock.is-open .dock-links::-webkit-scrollbar {
     display: none;
@@ -2413,13 +2434,19 @@ html.dark .res-paper {
     padding-top: max(20px, env(safe-area-inset-top));
     padding-bottom: max(22px, env(safe-area-inset-bottom));
   }
+  .role {
+    font-size: clamp(34px, 10.6vw, 68px);
+  }
+  .foot-title {
+    font-size: clamp(36px, 10.8vw, 72px);
+  }
   .pool-foot {
     grid-template-columns: 1fr;
     gap: 10px;
-    padding-right: 92px;
+    padding-right: 84px;
   }
   .foot-top {
-    padding-right: 118px;
+    padding-right: 108px;
   }
   .pool-hint,
   .scroll-cue {
@@ -2435,58 +2462,41 @@ html.dark .res-paper {
   .ui-btn {
     min-height: 44px;
   }
+  /* Keep sticky curved Motionpath + gradient wave sweep on mobile viewports */
   .work-mp {
-    height: auto;
-    padding: 56px 0;
-  }
-  .mp-sticky-head,
-  .mp-title-wrap,
-  .mp-visual,
-  .mp-action {
-    position: relative;
-    top: auto;
-    bottom: auto;
-    left: auto;
-    right: auto;
-    height: auto;
-    margin-top: 0;
-    padding: 0 var(--gut);
-  }
-  .mp-visual {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .mp-sticky-head {
-    margin-bottom: 12px;
+    height: 290vh;
+    overflow: clip;
   }
   .mp-title-wrap {
-    margin: 20px 0 28px;
+    top: 12vh;
+    padding: 0 var(--gut) 18vh;
+  }
+  .mp-title {
+    font-size: clamp(24px, 6.8vw, 38px);
   }
   .mp-svg {
-    display: none;
-  }
-  .mp-cards {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-bottom: 26px;
+    width: 96vw;
+    height: 50vh;
+    max-height: none;
+    margin-top: 6vh;
+    opacity: 0.62;
   }
   .mp-card {
-    position: relative;
-    width: 100%;
+    width: min(300px, 78vw);
     aspect-ratio: auto;
-    transform: none !important;
-    opacity: 1 !important;
-    filter: none !important;
+    min-height: 205px;
+    padding: 18px;
+  }
+  .mp-card h3 {
+    font-size: 20px;
   }
   .mp-action {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
+    bottom: max(20px, env(safe-area-inset-bottom) + 12px);
   }
-  /* Mobile app-like single-focus 3D card turn without side clipping */
+  .portrait-box {
+    width: clamp(230px, 66vw, 330px);
+  }
+  /* Mobile app-like 3D card turn preserving subtle prev/next wings */
   .jrn-shell {
     min-height: auto;
     padding-top: 76px;
@@ -2497,7 +2507,7 @@ html.dark .res-paper {
     margin: 8px 0 6px;
   }
   .jrn-title-text {
-    font-size: clamp(32px, 11vw, 56px);
+    font-size: clamp(28px, 9.6vw, 52px);
   }
   .jrn-stage,
   .jrn-panels {
@@ -2508,20 +2518,20 @@ html.dark .res-paper {
     padding-top: 20px;
   }
   .jrn-panel {
-    width: 100%;
+    width: min(340px, 84vw);
     max-width: 100%;
     min-height: 325px;
     border-radius: 24px;
   }
   .jrn-panel[data-slot="prev"] {
-    transform: translate3d(-78%, 0, -140px) rotateY(28deg) scale(0.82);
-    opacity: 0;
-    pointer-events: none;
+    transform: translate3d(-58%, 10px, -135px) rotateY(26deg) rotateZ(-2deg) scale(0.8);
+    opacity: 0.42;
+    pointer-events: auto;
   }
   .jrn-panel[data-slot="next"] {
-    transform: translate3d(78%, 0, -140px) rotateY(-28deg) scale(0.82);
-    opacity: 0;
-    pointer-events: none;
+    transform: translate3d(58%, 10px, -135px) rotateY(-26deg) rotateZ(2deg) scale(0.8);
+    opacity: 0.42;
+    pointer-events: auto;
   }
   .jrn-actions {
     width: 100%;

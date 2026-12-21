@@ -24,8 +24,15 @@
     preY = e.clientY;
     pointerMovedDuringIntro = true;
   };
+  const trackIntroTouch = (e) => {
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    preX = t.clientX;
+    preY = t.clientY;
+  };
   window.addEventListener('pointermove', trackIntroPointer, { passive: true });
   window.addEventListener('mousemove', trackIntroPointer, { passive: true });
+  window.addEventListener('touchstart', trackIntroTouch, { passive: true });
 
   function finishPreloader() {
     if (!preloader) {
@@ -42,6 +49,7 @@
       setTimeout(() => { preloader.style.display = 'none'; }, 280);
       window.removeEventListener('pointermove', trackIntroPointer);
       window.removeEventListener('mousemove', trackIntroPointer);
+      window.removeEventListener('touchstart', trackIntroTouch);
       return;
     }
 
@@ -59,6 +67,7 @@
       preloader.classList.add('is-done');
       window.removeEventListener('pointermove', trackIntroPointer);
       window.removeEventListener('mousemove', trackIntroPointer);
+      window.removeEventListener('touchstart', trackIntroTouch);
       setTimeout(() => { preloader.style.display = 'none'; }, 280);
     }, 1030);
   }
@@ -349,23 +358,18 @@
       }
     }
 
-    // 2. Curved Motionpath travel on desktop (> 680px)
+    // 2. Curved Motionpath travel on both desktop & mobile viewports
     const span = Math.max(1, workSec.offsetHeight - vh);
     const p = Math.max(0, Math.min(1, -rect.top / span));
+    const isMobile = window.innerWidth <= 680;
 
     if (mpAction) {
-      mpAction.setAttribute('data-shown', p >= 0.72 || window.innerWidth <= 680 ? 'true' : 'false');
+      mpAction.setAttribute('data-shown', p >= 0.68 ? 'true' : 'false');
     }
 
-    if (window.innerWidth <= 680 || !mpCurvePath || !mpSvg || !mpTotalLen) {
-      mpCards.forEach((card) => {
-        card.style.opacity = '';
-        card.style.transform = '';
-        card.style.filter = '';
-        card.style.zIndex = '';
-      });
-      return;
-    }
+    if (!mpCurvePath || !mpSvg || !mpTotalLen) return;
+
+    mpSvg.setAttribute('preserveAspectRatio', isMobile ? 'none' : 'xMidYMid meet');
 
     const svgRect = mpSvg.getBoundingClientRect();
     const visualRect = mpSvg.parentElement.getBoundingClientRect();
@@ -375,7 +379,6 @@
     const offY = svgRect.top - visualRect.top;
 
     // 4 cards staggered smoothly across the 0..1 curve progress
-    const count = mpCards.length;
     mpCards.forEach((card, idx) => {
       const tRaw = p * 1.45 - idx * 0.22;
       if (tRaw < -0.15 || tRaw > 1.15) {
@@ -386,20 +389,28 @@
       const t = Math.max(0, Math.min(1, tRaw));
       const pt = mpCurvePath.getPointAtLength(t * mpTotalLen);
       const ptAhead = mpCurvePath.getPointAtLength(Math.min(1, t + 0.015) * mpTotalLen);
-      const cw = card.offsetWidth || 300;
-      const ch = card.offsetHeight || 225;
-      const x = offX + pt.x * scaleX - cw / 2;
-      const y = offY + pt.y * scaleY - ch / 2;
+      const cw = card.offsetWidth || 280;
+      const ch = card.offsetHeight || 205;
+      const rawX = offX + pt.x * scaleX - cw / 2;
+      const rawY = offY + pt.y * scaleY - ch / 2;
 
       // Peak scale & sharpness near center of curve (t = 0.48)
       const focus = 1 - Math.min(1, Math.abs(t - 0.48) / 0.52);
-      const sc = 0.72 + focus * 0.32;
+      const centerX = (visualRect.width - cw) / 2;
+      const x = isMobile
+        ? Math.max(10, Math.min(visualRect.width - cw - 10, rawX * (1 - Math.pow(focus, 1.3) * 0.78) + centerX * (Math.pow(focus, 1.3) * 0.78)))
+        : rawX;
+      const minY = isMobile ? Math.max(132, vh * 0.24) : 0;
+      const maxY = isMobile ? vh - ch - 84 : Math.max(vh, rawY);
+      const y = isMobile ? Math.max(minY, Math.min(maxY, rawY)) : rawY;
+
+      const sc = isMobile ? 0.78 + focus * 0.24 : 0.72 + focus * 0.32;
       const op = Math.min(1, Math.max(0, (1 - Math.abs(t - 0.5) * 2.05) * 1.35));
-      const blur = Math.max(0, (1 - focus) * 6.5);
+      const blur = Math.max(0, (1 - focus) * (isMobile ? 4.2 : 6.5));
 
       // Realistic 3D turning & banking along the motionpath arc
       const deltaFromCenter = t - 0.48;
-      const turnY = -deltaFromCenter * 38;
+      const turnY = -deltaFromCenter * (isMobile ? 28 : 38);
       const bankZ = Math.max(-8, Math.min(8, (ptAhead.y - pt.y) * 0.18));
 
       card.style.opacity = op.toFixed(3);
@@ -840,17 +851,42 @@
         .join('');
     });
 
-    footTitle.addEventListener('pointerover', (e) => {
-      const charEl = e.target.closest('.roll-char');
+    const triggerCharHop = (charEl) => {
       if (!charEl || !motionEnabled || prefersReduced) return;
       if (charEl.classList.contains('is-jumping')) return;
       charEl.classList.add('is-jumping');
+    };
+
+    footTitle.addEventListener('pointerover', (e) => {
+      triggerCharHop(e.target.closest('.roll-char'));
+    });
+
+    footTitle.addEventListener('pointerdown', (e) => {
+      triggerCharHop(e.target.closest('.roll-char'));
     });
 
     footTitle.addEventListener('animationend', (e) => {
       const charEl = e.target.closest('.roll-char');
       if (charEl) charEl.classList.remove('is-jumping');
     });
+
+    if (!prefersReduced && 'IntersectionObserver' in window) {
+      const footChars = Array.from(footTitle.querySelectorAll('.roll-char'));
+      const footIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && motionEnabled) {
+              footChars.forEach((ch, idx) => {
+                setTimeout(() => triggerCharHop(ch), idx * 55);
+              });
+              footIo.unobserve(footTitle);
+            }
+          });
+        },
+        { threshold: 0.45 }
+      );
+      footIo.observe(footTitle);
+    }
   }
 
   const aboutStageEl = document.getElementById('aboutStage');

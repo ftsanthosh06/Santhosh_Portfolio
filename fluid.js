@@ -15,6 +15,12 @@
     cursor: null
   };
 
+  function getEventXY(e) {
+    const src = e.touches && e.touches.length ? e.touches[0] : (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e);
+    if (!src || typeof src.clientX !== 'number') return null;
+    return { x: src.clientX, y: src.clientY };
+  }
+
   /* --------------------------------------------------------------------------
      1. INTERACTIVE WATER WAVE & SPLASH POOL (Hero & Footer)
      2D height-field wave equation + specular water ripples & splash droplets.
@@ -146,16 +152,19 @@
     bindEvents() {
       const host = this.canvas.parentElement;
       const toNorm = (e) => {
+        const pt = getEventXY(e);
+        if (!pt) return null;
         const rect = host.getBoundingClientRect();
         return {
-          x: (e.clientX - rect.left) / Math.max(1, rect.width),
-          y: (e.clientY - rect.top) / Math.max(1, rect.height)
+          x: (pt.x - rect.left) / Math.max(1, rect.width),
+          y: (pt.y - rect.top) / Math.max(1, rect.height)
         };
       };
 
-      host.addEventListener('pointermove', (e) => {
+      const onMove = (e) => {
         if (!this.inView) return;
         const p = toNorm(e);
+        if (!p) return;
         const dist = Math.hypot(p.x - this.pointer.px, p.y - this.pointer.py);
         this.pointer.px = p.x;
         this.pointer.py = p.y;
@@ -168,13 +177,21 @@
             this.spawnSplash(p.x, p.y, false);
           }
         }
-      }, { passive: true });
+      };
 
-      host.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('a, button')) return;
+      const onDown = (e) => {
+        if (e.target && e.target.closest && e.target.closest('a, button')) return;
         const p = toNorm(e);
+        if (!p) return;
+        this.pointer.px = p.x;
+        this.pointer.py = p.y;
         this.spawnSplash(p.x, p.y, true);
-      });
+      };
+
+      host.addEventListener('pointermove', onMove, { passive: true });
+      host.addEventListener('touchmove', onMove, { passive: true });
+      host.addEventListener('pointerdown', onDown, { passive: true });
+      host.addEventListener('touchstart', onDown, { passive: true });
     }
 
     step(dt) {
@@ -492,20 +509,26 @@
     bindEvents() {
       const box = this.canvas.parentElement;
       const toNorm = (e) => {
+        const pt = getEventXY(e);
+        if (!pt) return null;
         const r = box.getBoundingClientRect();
         return {
-          x: (e.clientX - r.left) / Math.max(1, r.width),
-          y: (e.clientY - r.top) / Math.max(1, r.height)
+          x: (pt.x - r.left) / Math.max(1, r.width),
+          y: (pt.y - r.top) / Math.max(1, r.height)
         };
       };
-      box.addEventListener('pointermove', (e) => {
+      const onStir = (e) => {
         const p = toNorm(e);
-        this.stir(p.x, p.y, false);
-      }, { passive: true });
-      box.addEventListener('pointerdown', (e) => {
+        if (p) this.stir(p.x, p.y, false);
+      };
+      const onBurst = (e) => {
         const p = toNorm(e);
-        this.stir(p.x, p.y, true);
-      });
+        if (p) this.stir(p.x, p.y, true);
+      };
+      box.addEventListener('pointermove', onStir, { passive: true });
+      box.addEventListener('touchmove', onStir, { passive: true });
+      box.addEventListener('pointerdown', onBurst, { passive: true });
+      box.addEventListener('touchstart', onBurst, { passive: true });
     }
 
     render() {
@@ -622,9 +645,9 @@
 
     bindEvents() {
       const onMove = (e) => {
-        if (e.pointerType === 'touch') return;
-        const x = e.clientX;
-        const y = e.clientY;
+        const pt = getEventXY(e);
+        if (!pt) return;
+        const { x, y } = pt;
         if (this.lastX < 0) {
           this.lastX = x;
           this.lastY = y;
@@ -639,13 +662,19 @@
           this.spawn(x, y, Math.min(1.4, dist / 38), false);
         }
       };
+      const onTap = (e) => {
+        const pt = getEventXY(e);
+        if (!pt) return;
+        this.lastX = pt.x;
+        this.lastY = pt.y;
+        this.spawn(pt.x, pt.y, 1.35, true);
+        this.spawn(pt.x, pt.y, 0.85, false);
+      };
       window.addEventListener('pointermove', onMove, { passive: true });
       window.addEventListener('mousemove', onMove, { passive: true });
-      window.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'touch') return;
-        this.spawn(e.clientX, e.clientY, 1.35, true);
-        this.spawn(e.clientX, e.clientY, 0.85, false);
-      }, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('pointerdown', onTap, { passive: true });
+      window.addEventListener('touchstart', onTap, { passive: true });
     }
 
     render() {

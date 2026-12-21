@@ -125,10 +125,12 @@
       if (document.startViewTransition && motionEnabled) {
         document.startViewTransition(() => {
           applyTheme(nextDark);
+          if (mpCharStates) mpCharStates.fill(-1);
           updateMotionpath();
         });
       } else {
         applyTheme(nextDark);
+        if (mpCharStates) mpCharStates.fill(-1);
         updateMotionpath();
       }
     });
@@ -302,7 +304,10 @@
   const mpAction = document.getElementById('mpAction');
   const mpBtnText = document.querySelector('#mpBtn .mp-btn-text');
   let mpChars = [];
+  let mpCharStates = null;
   let mpTotalLen = 0;
+  let mpCardDims = [];
+  let mpActionShown = null;
 
   if (mpWaveTitle) {
     const raw = (mpWaveTitle.textContent || '').trim();
@@ -316,6 +321,8 @@
       )
       .join(' ');
     mpChars = Array.from(mpWaveTitle.querySelectorAll('.mp-ch'));
+    mpCharStates = new Int8Array(mpChars.length);
+    mpCharStates.fill(-1);
   }
 
   if (mpBtnText) {
@@ -333,43 +340,72 @@
     mpTotalLen = mpCurvePath.getTotalLength();
   }
 
+  let layoutCache = {
+    vw: window.innerWidth,
+    vh: window.innerHeight || 900,
+    heroBottom: 600,
+    introStart: 0,
+    introSpan: 1,
+    workSpan: 1
+  };
+
+  function refreshLayoutCache() {
+    const vh = window.innerHeight || 900;
+    const vw = window.innerWidth;
+    layoutCache = {
+      vw,
+      vh,
+      heroBottom: heroSection ? heroSection.offsetTop + heroSection.offsetHeight * 0.65 : vh * 0.65,
+      introStart: introEl ? introEl.offsetTop : 0,
+      introSpan: introEl ? Math.max(1, introEl.offsetHeight - vh) : 1,
+      workSpan: workSec ? Math.max(1, workSec.offsetHeight - vh) : 1
+    };
+    mpCardDims = mpCards.map((card) => ({
+      w: card.offsetWidth || 260,
+      h: card.offsetHeight || 195
+    }));
+    if (mpSvg) {
+      mpSvg.setAttribute('preserveAspectRatio', vw <= 680 ? 'none' : 'xMidYMid meet');
+    }
+    if (mpCharStates) mpCharStates.fill(-1);
+  }
+
   function updateMotionpath() {
     if (!workSec) return;
-    const vh = window.innerHeight || 900;
+    const vh = layoutCache.vh;
+    const isMobile = layoutCache.vw <= 680;
     const rect = workSec.getBoundingClientRect();
     const dark = docEl.classList.contains('dark');
 
-    // 1. Gradient Wave Sweep across split title characters
+    // 1. Gradient Wave Sweep across split title characters (state-diffed to prevent DOM thrash)
     if (mpChars.length) {
       const waveStart = vh * 0.92;
       const waveEnd = vh * 0.25;
       const wp = Math.max(0, Math.min(1, (waveStart - rect.top) / Math.max(1, waveStart - waveEnd + vh * 0.65)));
       const head = wp * (mpChars.length + 10) - 4;
+      const dimCol = dark ? 'rgba(233, 233, 230, 0.2)' : 'rgba(17, 17, 17, 0.2)';
+      const crestCol = dark ? '#D4845E' : '#8C4A32';
+      const litCol = dark ? '#E9E9E6' : '#111111';
+
       for (let i = 0; i < mpChars.length; i++) {
         const dist = head - i;
-        if (dist <= 0) {
-          mpChars[i].style.color = dark ? 'rgba(233, 233, 230, 0.2)' : 'rgba(17, 17, 17, 0.2)';
-        } else if (dist < 6) {
-          // 3rd accent color crest (terracotta / copper-bronze) as wave passes
-          mpChars[i].style.color = dark ? '#D4845E' : '#8C4A32';
-        } else {
-          mpChars[i].style.color = dark ? '#E9E9E6' : '#111111';
+        const band = dist <= 0 ? 0 : dist < 6 ? 1 : 2;
+        if (mpCharStates[i] !== band) {
+          mpCharStates[i] = band;
+          mpChars[i].style.color = band === 0 ? dimCol : band === 1 ? crestCol : litCol;
         }
       }
     }
 
-    // 2. Curved Motionpath travel on both desktop & mobile viewports
-    const span = Math.max(1, workSec.offsetHeight - vh);
-    const p = Math.max(0, Math.min(1, -rect.top / span));
-    const isMobile = window.innerWidth <= 680;
-
-    if (mpAction) {
-      mpAction.setAttribute('data-shown', p >= 0.68 ? 'true' : 'false');
+    // 2. Curved Motionpath travel on both desktop & mobile viewports (zero interleaved reads/writes)
+    const p = Math.max(0, Math.min(1, -rect.top / layoutCache.workSpan));
+    const shownStr = p >= 0.68 ? 'true' : 'false';
+    if (mpAction && mpActionShown !== shownStr) {
+      mpActionShown = shownStr;
+      mpAction.setAttribute('data-shown', shownStr);
     }
 
     if (!mpCurvePath || !mpSvg || !mpTotalLen) return;
-
-    mpSvg.setAttribute('preserveAspectRatio', isMobile ? 'none' : 'xMidYMid meet');
 
     const svgRect = mpSvg.getBoundingClientRect();
     const visualRect = mpSvg.parentElement.getBoundingClientRect();
@@ -378,46 +414,56 @@
     const offX = svgRect.left - visualRect.left;
     const offY = svgRect.top - visualRect.top;
 
-    // 4 cards staggered smoothly across the 0..1 curve progress
-    mpCards.forEach((card, idx) => {
+    const frames = [];
+    for (let idx = 0; idx < mpCards.length; idx++) {
       const tRaw = p * 1.45 - idx * 0.22;
       if (tRaw < -0.15 || tRaw > 1.15) {
-        card.style.opacity = '0';
-        card.style.transform = 'translate3d(-9999px, 0, 0)';
-        return;
+        frames.push(null);
+        continue;
       }
       const t = Math.max(0, Math.min(1, tRaw));
       const pt = mpCurvePath.getPointAtLength(t * mpTotalLen);
       const ptAhead = mpCurvePath.getPointAtLength(Math.min(1, t + 0.015) * mpTotalLen);
-      const cw = card.offsetWidth || 280;
-      const ch = card.offsetHeight || 205;
+      const dim = mpCardDims[idx] || { w: 260, h: 195 };
+      const cw = dim.w;
+      const ch = dim.h;
       const rawX = offX + pt.x * scaleX - cw / 2;
       const rawY = offY + pt.y * scaleY - ch / 2;
 
-      // Peak scale & sharpness near center of curve (t = 0.48)
       const focus = 1 - Math.min(1, Math.abs(t - 0.48) / 0.52);
       const centerX = (visualRect.width - cw) / 2;
+      const centerPull = isMobile ? Math.pow(focus, 1.35) * 0.36 : 0;
       const x = isMobile
-        ? Math.max(10, Math.min(visualRect.width - cw - 10, rawX * (1 - Math.pow(focus, 1.3) * 0.78) + centerX * (Math.pow(focus, 1.3) * 0.78)))
+        ? Math.max(10, Math.min(visualRect.width - cw - 10, rawX * (1 - centerPull) + centerX * centerPull))
         : rawX;
-      const minY = isMobile ? Math.max(132, vh * 0.24) : 0;
-      const maxY = isMobile ? vh - ch - 84 : Math.max(vh, rawY);
-      const y = isMobile ? Math.max(minY, Math.min(maxY, rawY)) : rawY;
+      const y = isMobile
+        ? Math.max(66, Math.min(vh - ch - 70, rawY))
+        : rawY;
 
       const sc = isMobile ? 0.78 + focus * 0.24 : 0.72 + focus * 0.32;
       const op = Math.min(1, Math.max(0, (1 - Math.abs(t - 0.5) * 2.05) * 1.35));
-      const blur = Math.max(0, (1 - focus) * (isMobile ? 4.2 : 6.5));
+      const blur = isMobile ? 0 : Math.max(0, (1 - focus) * 6.5);
 
-      // Realistic 3D turning & banking along the motionpath arc
       const deltaFromCenter = t - 0.48;
-      const turnY = -deltaFromCenter * (isMobile ? 28 : 38);
+      const turnY = -deltaFromCenter * (isMobile ? 32 : 38);
       const bankZ = Math.max(-8, Math.min(8, (ptAhead.y - pt.y) * 0.18));
 
-      card.style.opacity = op.toFixed(3);
-      card.style.zIndex = String(Math.round(focus * 10) + 1);
-      card.style.filter = blur > 0.2 ? `blur(${blur.toFixed(2)}px)` : 'none';
-      card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotateY(${turnY.toFixed(2)}deg) rotateZ(${bankZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-    });
+      frames.push({ x, y, sc, op, blur, turnY, bankZ, z: Math.round(focus * 10) + 1 });
+    }
+
+    for (let idx = 0; idx < mpCards.length; idx++) {
+      const card = mpCards[idx];
+      const f = frames[idx];
+      if (!f) {
+        card.style.opacity = '0';
+        card.style.transform = 'translate3d(-9999px, 0, 0)';
+        continue;
+      }
+      card.style.opacity = f.op.toFixed(3);
+      card.style.zIndex = String(f.z);
+      card.style.filter = f.blur > 0.2 ? `blur(${f.blur.toFixed(2)}px)` : 'none';
+      card.style.transform = `translate3d(${f.x.toFixed(1)}px, ${f.y.toFixed(1)}px, 0) rotateY(${f.turnY.toFixed(2)}deg) rotateZ(${f.bankZ.toFixed(2)}deg) scale(${f.sc.toFixed(3)})`;
+    }
   }
 
   /* --------------------------------------------------------------------------
@@ -456,17 +502,14 @@
 
   function updateOnScroll() {
     const sy = window.scrollY;
-    const vh = window.innerHeight || 900;
+    const vh = layoutCache.vh;
 
     if (dock && heroSection) {
-      const heroBottom = heroSection.offsetTop + heroSection.offsetHeight * 0.65;
-      dock.classList.toggle('is-visible', sy > heroBottom || window.innerWidth <= 680);
+      dock.classList.toggle('is-visible', sy > layoutCache.heroBottom || layoutCache.vw <= 680);
     }
 
     if (introEl && wordSpans.length && progEl) {
-      const start = introEl.offsetTop;
-      const span = Math.max(1, introEl.offsetHeight - vh);
-      const p = Math.max(0, Math.min(1, (sy - start) / span));
+      const p = Math.max(0, Math.min(1, (sy - layoutCache.introStart) / layoutCache.introSpan));
       progEl.style.transform = `scaleX(${p.toFixed(4)})`;
 
       const litCount = Math.floor(p * (wordSpans.length + 1));
@@ -491,10 +534,23 @@
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(updateOnScroll, 80);
+    resizeTimer = setTimeout(() => {
+      refreshLayoutCache();
+      updateOnScroll();
+    }, 80);
   }, { passive: true });
 
-  window.addEventListener('load', updateOnScroll);
+  window.addEventListener('load', () => {
+    refreshLayoutCache();
+    updateOnScroll();
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      refreshLayoutCache();
+      updateOnScroll();
+    });
+  }
+  refreshLayoutCache();
   updateOnScroll();
 
   /* --------------------------------------------------------------------------

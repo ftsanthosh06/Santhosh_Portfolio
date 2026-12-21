@@ -32,8 +32,9 @@
       this.seedVariant = seedVariant || 0;
       this.inView = true;
 
-      this.cols = 196;
-      this.rows = 122;
+      const compact = window.innerWidth <= 680;
+      this.cols = compact ? 132 : 196;
+      this.rows = compact ? 84 : 122;
       const n = this.cols * this.rows;
 
       this.curr = new Float32Array(n);
